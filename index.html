@@ -625,32 +625,41 @@
               <p class="text-xs text-slate-500">Inspect past months, current bookings, and advance requests by section (Coal, East, West, FWS), relay, or employee.</p>
             </div>
             <div class="flex flex-wrap gap-2 self-start sm:self-auto">
-              <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-2xs flex items-center gap-1.5">
+              <button type="button" onclick="triggerPrintReport(event)" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-2xs flex items-center gap-1.5">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-            <div>
-              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Month & Year</label>
-              <select id="rep-filter-month" onchange="renderReportsPage()" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl bg-white">
+                <span>Print Report</span>
+              </button>
+              <button type="button" onclick="exportReportsCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-2xs flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                <span>Export CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+            <div class="min-w-0">
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1.5">Month & Year</label>
+              <select id="rep-filter-month" onchange="renderReportsPage()" class="w-full min-w-0 px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
                 <option value="ALL">All Months (Complete Archive)</option>
               </select>
             </div>
-            <div>
-              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Entry Type</label>
-              <select id="rep-filter-type" onchange="renderReportsPage()" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl bg-white">
+            <div class="min-w-0">
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1.5">Entry Type</label>
+              <select id="rep-filter-type" onchange="renderReportsPage()" class="w-full min-w-0 px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
                 <option value="ALL">Leave & Rest</option>
                 <option value="Leave">Employee Leave Only</option>
                 <option value="Rest">Rest Seat Only</option>
               </select>
             </div>
-            <div>
-              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Employee</label>
-              <select id="rep-filter-emp" onchange="renderReportsPage()" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl bg-white">
+            <div class="min-w-0">
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1.5">Employee</label>
+              <select id="rep-filter-emp" onchange="renderReportsPage()" class="w-full min-w-0 px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
                 <option value="ALL">All Employees</option>
               </select>
             </div>
-            <div>
-              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Section / Duty</label>
-              <select id="rep-filter-section" onchange="renderReportsPage()" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl bg-white">
+            <div class="min-w-0">
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1.5">Section / Duty</label>
+              <select id="rep-filter-section" onchange="renderReportsPage()" class="w-full min-w-0 px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
                 <option value="ALL">All Sections</option>
                 <option value="Coal">Fixed - Coal</option>
                 <option value="East">Fixed - East</option>
@@ -659,18 +668,18 @@
                 <option value="Reliever">Reliever</option>
               </select>
             </div>
-            <div>
-              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Relay</label>
-              <select id="rep-filter-relay" onchange="renderReportsPage()" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl bg-white">
+            <div class="min-w-0">
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1.5">Relay</label>
+              <select id="rep-filter-relay" onchange="renderReportsPage()" class="w-full min-w-0 px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
                 <option value="ALL">All Relays</option>
                 <option value="A">Relay A</option>
                 <option value="B">Relay B</option>
                 <option value="C">Relay C</option>
               </select>
             </div>
-            <div>
-              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Status</label>
-              <select id="rep-filter-status" onchange="renderReportsPage()" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl bg-white">
+            <div class="min-w-0">
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1.5">Status</label>
+              <select id="rep-filter-status" onchange="renderReportsPage()" class="w-full min-w-0 px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
                 <option value="ALL">All Statuses</option>
                 <option value="Approved">Approved / Active</option>
                 <option value="Pending">Pending</option>
@@ -680,7 +689,7 @@
           </div>
 
           <!-- Detailed Historical Records Table -->
-          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <div class="w-full min-w-0 overflow-x-auto border border-slate-200 rounded-xl">
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -702,12 +711,12 @@
         </div>
 
         <!-- Employee Leave Balance Summary Table -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-3">
+        <div class="w-full min-w-0 bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-3">
           <div>
             <h3 class="text-base font-bold text-slate-900">Employee Quota & Utilization Summary</h3>
             <p class="text-xs text-slate-500">Cumulative approved leaves, pending requests, and remaining leave balance per employee.</p>
           </div>
-          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <div class="w-full min-w-0 overflow-x-auto border border-slate-200 rounded-xl">
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -2694,6 +2703,18 @@
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
       showToast('CSV Leave & Rest Report downloaded!');
+    }
+
+    function triggerPrintReport(e) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      if (currentSession?.role !== 'admin' || activePage !== 'reports') {
+        showToast('Print is only available from the Old Reports & History tab.', 'info');
+        return;
+      }
+      window.print();
     }
 
     /*************************************************************************
