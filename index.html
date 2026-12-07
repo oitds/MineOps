@@ -1,0 +1,2956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MineOps Workforce & Leave Management Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    /* Custom scrollbar for clean tables */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .calendar-cell {
+      min-height: 98px;
+      transition: all 0.15s ease;
+    }
+    @media (max-width: 640px) {
+      .calendar-cell {
+        min-height: 76px;
+      }
+    }
+    .toast-enter {
+      animation: slideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes slideIn {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Custom Confirmation / Input Modal -->
+  <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+    <div id="modal-box" class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6 transform transition-all">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <h3 id="modal-title" class="text-lg font-bold text-slate-900">Confirm Action</h3>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modal-body" class="text-sm text-slate-600 mb-5"></div>
+      <div id="modal-footer" class="flex justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- ==================== VIEW 1: HOME & ROLE-BASED LOGIN ==================== -->
+  <div id="login-view" class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white">
+    <!-- Top Header -->
+    <header class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-5 flex items-center justify-between border-b border-slate-700/60">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500 flex items-center justify-center text-slate-950 font-bold shadow-lg shadow-amber-500/20">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">MineOps Workforce Portal</h1>
+          <p class="text-xs text-slate-400">Relay Shift, Section Allocation & Leave Management</p>
+        </div>
+      </div>
+      <div class="hidden sm:flex items-center gap-2 text-xs bg-slate-800/80 border border-slate-700 px-3 py-1.5 rounded-full text-slate-300">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>Offline-Ready Local Storage Active</span>
+      </div>
+    </header>
+
+    <!-- Main Hero & Login Cards -->
+    <main class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <!-- Left Info Section -->
+      <div class="lg:col-span-6 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-medium">
+          <span>Operations & Shift Control System</span>
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-bold leading-tight">
+          Streamlined Employee Master & <span class="text-amber-400">Smart Leave Calendar</span>
+        </h2>
+        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+          Manage Relay (A, B, C) staff across Coal, East, West sections and Relievers. Employees can check free dates and apply for leave with automated 3-employee daily cap protection.
+        </p>
+
+        <!-- Feature Highlights -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+          <div class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-4">
+            <div class="text-amber-400 font-semibold text-sm mb-1">1. Employee Master</div>
+            <p class="text-xs text-slate-400">Relay A/B/C, Fixed Sections (Coal, East, West, FWS) or Reliever tracking & leave quotas.</p>
+          </div>
+          <div class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-4">
+            <div class="text-emerald-400 font-semibold text-sm mb-1">2. Smart Leave Calendar</div>
+            <p class="text-xs text-slate-400">Auto-locks dates once 3 employees book leave. Admin advance next-month control.</p>
+          </div>
+          <div class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-4">
+            <div class="text-sky-400 font-semibold text-sm mb-1">3. Admin Approval Panel</div>
+            <p class="text-xs text-slate-400">Instant request review, conflict checks, and manual calendar overrides.</p>
+          </div>
+          <div class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-4">
+            <div class="text-purple-400 font-semibold text-sm mb-1">4. Auto Roster (Phase 2)</div>
+            <p class="text-xs text-slate-400">Automated shift & reliever roster engine scheduled for next update.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Login Card -->
+      <div class="lg:col-span-6">
+        <div class="bg-white text-slate-900 rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-w-md mx-auto">
+          <!-- Login Role Switch Tabs -->
+          <div class="grid grid-cols-2 bg-slate-100 p-1.5 border-b border-slate-200">
+            <button id="tab-btn-emp" onclick="switchLoginRole('employee')" class="py-2.5 text-sm font-semibold rounded-xl bg-white text-slate-900 shadow-xs transition-all">
+              Employee Login
+            </button>
+            <button id="tab-btn-admin" onclick="switchLoginRole('admin')" class="py-2.5 text-sm font-semibold rounded-xl text-slate-600 hover:text-slate-900 transition-all">
+              Admin Login
+            </button>
+          </div>
+
+          <!-- Employee Login Form -->
+          <form id="form-emp-login" onsubmit="handleEmployeeLogin(event)" class="p-6 sm:p-7 space-y-4">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Employee Portal Sign In</h3>
+              <p class="text-xs text-slate-500 mt-0.5">View employee directory, check free calendar dates & apply for leave.</p>
+            </div>
+
+            <!-- Quick Select Helper for Demo / Easy Login -->
+            <div class="bg-amber-50 border border-amber-200/80 rounded-xl p-3">
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-amber-800 mb-1">Quick Select Employee (Demo Helper)</label>
+              <select id="quick-emp-select" onchange="fillEmployeeLogin(this.value)" class="w-full text-xs bg-white border border-amber-300 rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="">-- Choose an employee to auto-fill --</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Employee ID or Full Name</label>
+              <input type="text" id="emp-login-id" required placeholder="e.g. EMP01 or Rajesh Kumar" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">4-Digit PIN</label>
+              <input type="password" id="emp-login-pin" required placeholder="e.g. 1111" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+
+            <button type="submit" class="w-full py-3 px-4 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+              <span>Sign In as Employee</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+            </button>
+          </form>
+
+          <!-- Admin Login Form -->
+          <form id="form-admin-login" onsubmit="handleAdminLogin(event)" class="p-6 sm:p-7 space-y-4 hidden">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Administrator Control Sign In</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Full access to Employee Master, Approvals, Calendar & System Settings.</p>
+            </div>
+
+            <div class="bg-slate-100 border border-slate-200 rounded-xl p-3 flex items-center justify-between">
+              <div class="text-xs text-slate-600">
+                Default Credentials: <strong class="text-slate-900" id="hint-admin-creds">admin / 1234</strong>
+              </div>
+              <button type="button" onclick="fillAdminDemo()" class="text-xs font-semibold text-amber-600 hover:text-amber-700 underline">
+                Auto-Fill
+              </button>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Admin Username</label>
+              <input type="text" id="admin-login-user" required placeholder="admin" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Admin Password</label>
+              <input type="password" id="admin-login-pass" required placeholder="••••" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+
+            <button type="submit" class="w-full py-3 px-4 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+              <span>Sign In as Admin</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-4 border-t border-slate-800 text-center sm:flex sm:justify-between text-xs text-slate-400">
+      <span>MineOps Workforce & Leave Management System</span>
+      <span>Offline-First Local Storage + Google Sheets Live Sync</span>
+    </footer>
+  </div>
+
+  <!-- ==================== VIEW 2: MAIN APPLICATION DASHBOARD ==================== -->
+  <div id="app-view" class="hidden min-h-screen flex-col">
+    <!-- Top Navigation Bar -->
+    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6">
+        <div class="flex items-center justify-between h-16">
+          <!-- Brand -->
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center text-slate-950 font-bold">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+            </div>
+            <div>
+              <span class="font-bold text-base tracking-tight block leading-none">MineOps Portal</span>
+              <span id="header-role-badge" class="text-[11px] text-amber-400 font-medium">Admin Mode</span>
+            </div>
+          </div>
+
+          <!-- Storage Status Badge, User Info & Logout -->
+          <div class="flex items-center gap-2 sm:gap-3">
+            <button type="button" onclick="syncNow()" title="Click to sync with Google Sheets" id="storage-mode-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 border border-slate-700 text-slate-300 hover:border-amber-500/50 transition-all">
+              <span id="storage-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span id="storage-label">Local Mode</span>
+            </button>
+            <div class="text-right hidden md:block">
+              <div id="header-user-name" class="text-sm font-semibold text-white">Administrator</div>
+              <div id="header-user-sub" class="text-[11px] text-slate-400">Full Access</div>
+            </div>
+            <button onclick="logout()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white text-xs font-semibold border border-slate-700 transition-colors flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+              <span>Logout</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sub-Navigation Tabs -->
+        <nav class="flex space-x-1 overflow-x-auto pb-2 pt-1 no-scrollbar" id="nav-tabs">
+          <button onclick="switchPage('employees')" data-page="employees" class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-2">
+            <span>1. Employee Master</span>
+          </button>
+          <button onclick="switchPage('calendar')" data-page="calendar" class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-2">
+            <span>2. Leave Calendar & Request</span>
+          </button>
+          <button onclick="switchPage('roster')" data-page="roster" class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-2">
+            <span>3. Auto Roster</span>
+            <span class="px-1.5 py-0.5 text-[10px] rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30">Soon</span>
+          </button>
+          <button onclick="switchPage('approvals')" data-page="approvals" id="nav-tab-approvals" class="nav-tab admin-only-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-2">
+            <span>Approval Panel</span>
+            <span id="pending-badge" class="px-2 py-0.5 text-[11px] rounded-full bg-rose-500 text-white font-bold hidden">0</span>
+          </button>
+          <button onclick="switchPage('reports')" data-page="reports" id="nav-tab-reports" class="nav-tab admin-only-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-2">
+            <span>Old Reports & History</span>
+          </button>
+          <button onclick="switchPage('settings')" data-page="settings" id="nav-tab-settings" class="nav-tab admin-only-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-2">
+            <span>Admin Settings</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+      <!-- ==================== PAGE 1: EMPLOYEE MASTER ==================== -->
+      <section id="page-employees" class="page-section space-y-6">
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+            <div class="text-xs font-medium text-slate-500">Total Employees</div>
+            <div id="stat-total-emp" class="text-2xl font-bold text-slate-900 mt-1">0</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+            <div class="text-xs font-medium text-slate-500">Relay A / B / C</div>
+            <div id="stat-relays" class="text-lg sm:text-xl font-bold text-slate-900 mt-1">0 / 0 / 0</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+            <div class="text-xs font-medium text-slate-500">Fixed Section Staff</div>
+            <div id="stat-fixed" class="text-2xl font-bold text-sky-600 mt-1">0</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+            <div class="text-xs font-medium text-slate-500">Relievers</div>
+            <div id="stat-relievers" class="text-2xl font-bold text-amber-600 mt-1">0</div>
+          </div>
+        </div>
+
+        <!-- Admin Add / Edit Employee Form -->
+        <div id="admin-emp-form-card" class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 id="emp-form-title" class="text-base sm:text-lg font-bold text-slate-900">Add New Employee</h2>
+              <p class="text-xs text-slate-500">Enter employee designation, Relay (A, B, C), Fixed Section (Coal, East, West, FWS) or Reliever status.</p>
+            </div>
+            <button type="button" id="btn-cancel-edit" onclick="resetEmployeeForm()" class="hidden px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">
+              Cancel Edit
+            </button>
+          </div>
+
+          <form id="employee-form" onsubmit="handleSaveEmployee(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <input type="hidden" id="edit-emp-original-id" value="" />
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Employee ID *</label>
+              <input type="text" id="emp-id" required placeholder="e.g. EMP09" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+              <input type="text" id="emp-name" required placeholder="e.g. Vikram Singh" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Designation *</label>
+              <input type="text" id="emp-designation" required placeholder="e.g. Shovel Operator" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Relay *</label>
+              <select id="emp-relay" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="A">Relay A</option>
+                <option value="B">Relay B</option>
+                <option value="C">Relay C</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Duty Type *</label>
+              <select id="emp-duty-type" onchange="toggleSectionField()" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="Fixed">Fixed (Section Assigned)</option>
+                <option value="Reliever">Reliever</option>
+              </select>
+            </div>
+
+            <div id="emp-section-wrapper">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Section (For Fixed) *</label>
+              <select id="emp-section" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="Coal">Coal</option>
+                <option value="East">East</option>
+                <option value="West">West</option>
+                <option value="FWS">FWS</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Leave Limit (Days) *</label>
+              <input type="number" id="emp-leave-limit" min="0" max="365" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Login PIN (4 Digits) *</label>
+              <input type="text" id="emp-pin" required maxlength="8" placeholder="e.g. 1234" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+
+            <div class="sm:col-span-2 lg:col-span-4 flex justify-end pt-1">
+              <button type="submit" id="btn-save-emp" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl shadow-xs transition-all">
+                + Add Employee to Master
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Employee List Table Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Employee Master Directory</h2>
+              <p id="emp-directory-subtitle" class="text-xs text-slate-500">Complete roster of registered employees, relays, and leave balances.</p>
+            </div>
+
+            <!-- Filters -->
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" id="search-emp" oninput="renderEmployeeTable()" placeholder="Search name, ID, role..." class="px-3 py-1.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              <select id="filter-relay" onchange="renderEmployeeTable()" class="px-2.5 py-1.5 text-xs sm:text-sm border border-slate-300 rounded-xl bg-white">
+                <option value="ALL">All Relays</option>
+                <option value="A">Relay A</option>
+                <option value="B">Relay B</option>
+                <option value="C">Relay C</option>
+              </select>
+              <select id="filter-section" onchange="renderEmployeeTable()" class="px-2.5 py-1.5 text-xs sm:text-sm border border-slate-300 rounded-xl bg-white">
+                <option value="ALL">All Sections / Types</option>
+                <option value="Coal">Fixed - Coal</option>
+                <option value="East">Fixed - East</option>
+                <option value="West">Fixed - West</option>
+                <option value="FWS">Fixed - FWS</option>
+                <option value="Reliever">Reliever</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-4">ID</th>
+                  <th class="py-3 px-4">Employee Name</th>
+                  <th class="py-3 px-4">Designation</th>
+                  <th class="py-3 px-4">Relay</th>
+                  <th class="py-3 px-4">Duty / Section</th>
+                  <th class="py-3 px-4">Leave Balance</th>
+                  <th class="py-3 px-4 admin-col">PIN</th>
+                  <th class="py-3 px-4 text-right admin-col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="employee-table-body" class="divide-y divide-slate-100 text-sm">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 2: LEAVE CALENDAR & REQUEST ==================== -->
+      <section id="page-calendar" class="page-section hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- Left 8 Cols: Interactive Monthly Calendar -->
+          <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-2xs p-4 sm:p-6">
+            <!-- Calendar Header Controls -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 id="calendar-month-title" class="text-lg sm:text-xl font-bold text-slate-900">December 2026</h2>
+                  <span id="calendar-month-tag" class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-800">Current Month</span>
+                </div>
+                <p id="calendar-helper-text" class="text-xs text-slate-500 mt-0.5">
+                  Click free dates to select for leave. Max <span class="font-semibold text-slate-700" id="lbl-daily-cap">3</span> employees allowed per day.
+                </p>
+              </div>
+
+              <!-- Month Switcher (Current Month vs Next Month) -->
+              <div id="month-switcher-controls" class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 self-start">
+                <button type="button" id="btn-month-current" onclick="setCalendarOffset(0)" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-2xs transition-all">
+                  Current Month
+                </button>
+                <button type="button" id="btn-month-next" onclick="setCalendarOffset(1)" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all">
+                  Next Month (Advance)
+                </button>
+              </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="flex flex-wrap items-center gap-3 sm:gap-5 py-3 text-xs text-slate-600 border-b border-slate-100">
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-sm bg-emerald-100 border border-emerald-400"></span>
+                <span>Available (0/<span class="cap-num">3</span>)</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-sm bg-sky-100 border border-sky-400"></span>
+                <span>Partial (1–2/<span class="cap-num">3</span>)</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-sm bg-amber-500 border border-amber-600"></span>
+                <span>Selected</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-sm bg-violet-100 border border-violet-400"></span>
+                <span>Rest Slot (R)</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-sm bg-rose-100 border border-rose-400"></span>
+                <span>Full / Locked (<span class="cap-num">3</span>/<span class="cap-num">3</span>)</span>
+              </div>
+            </div>
+
+            <!-- Weekday Headers -->
+            <div class="grid grid-cols-7 gap-1.5 mt-4 text-center text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <div>Sun</div>
+              <div>Mon</div>
+              <div>Tue</div>
+              <div>Wed</div>
+              <div>Thu</div>
+              <div>Fri</div>
+              <div>Sat</div>
+            </div>
+
+            <!-- Calendar Days Grid -->
+            <div id="calendar-grid" class="grid grid-cols-7 gap-1.5 mt-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Right 4 Cols: Action Panel (Employee Leave Request OR Admin Date Editor) -->
+          <div class="lg:col-span-4 space-y-5">
+
+            <!-- EMPLOYEE LEAVE REQUEST BOX -->
+            <div id="employee-leave-box" class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-slate-900">Apply for Leave</h3>
+                <span id="emp-remaining-badge" class="px-2.5 py-1 text-xs font-bold rounded-full bg-emerald-100 text-emerald-800">
+                  Balance: 12 Days
+                </span>
+              </div>
+
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-semibold text-slate-700">Selected Dates (<span id="selected-dates-count">0</span>)</span>
+                  <button type="button" onclick="clearSelectedDates()" class="text-[11px] text-rose-600 hover:underline font-medium">Clear</button>
+                </div>
+                <div id="selected-dates-chips" class="flex flex-wrap gap-1.5 min-h-[28px]">
+                  <span class="text-xs text-slate-400 italic">Tap free dates on the calendar...</span>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Reason / Remarks (Optional)</label>
+                <textarea id="leave-reason" rows="2" placeholder="e.g. Family function, personal work..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+              </div>
+
+              <button type="button" onclick="submitEmployeeLeaveRequest()" class="w-full py-2.5 px-4 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-sm rounded-xl shadow-xs transition-all">
+                Submit Leave Request
+              </button>
+            </div>
+
+            <!-- ADMIN CALENDAR ADVANCE CONTROL BOX -->
+            <div id="admin-calendar-box" class="hidden bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-4">
+              <div>
+                <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md bg-amber-100 text-amber-800">Admin Calendar Control</span>
+                <h3 class="text-base font-bold text-slate-900 mt-1">Manage Date & Advance Leave</h3>
+                <p class="text-xs text-slate-500">Click any date on Current or Next Month to lock/unlock it or assign leave directly.</p>
+              </div>
+
+              <div id="admin-selected-date-panel" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+                <div class="text-xs text-slate-500 italic">Click any date cell on the calendar to inspect or edit it.</div>
+              </div>
+            </div>
+
+            <!-- EMPLOYEE'S OWN LEAVE HISTORY -->
+            <div id="employee-history-box" class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-3">
+              <h3 class="text-sm font-bold text-slate-900">My Leave Requests</h3>
+              <div id="my-leave-requests-list" class="space-y-2 max-h-72 overflow-y-auto pr-1">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 3: AUTO ROSTER (COMING SOON) ==================== -->
+      <section id="page-roster" class="page-section hidden">
+        <div class="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-2xs p-8 sm:p-12 text-center space-y-5">
+          <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          </div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
+            Phase 2 Module • Scheduled for Next Update
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Automated Shift & Reliever Roster</h2>
+          <p class="text-sm sm:text-base text-slate-600 max-w-xl mx-auto leading-relaxed">
+            In the next update, this module will automatically generate weekly and monthly duty rosters by combining your <strong>Employee Master</strong> (Relays A, B, C & Fixed Sections Coal, East, West, FWS), assigning <strong>Relievers</strong> to cover approved leaves from the <strong>Leave Calendar</strong>.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left pt-4">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs font-bold text-slate-800">Step 1: Relay Rotation</div>
+              <p class="text-xs text-slate-500 mt-1">Auto-schedules Shift A, B, C rotations without manual clashes.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs font-bold text-slate-800">Step 2: Leave Sync</div>
+              <p class="text-xs text-slate-500 mt-1">Reads approved leaves directly from Page 2 calendar.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs font-bold text-slate-800">Step 3: Reliever Mapping</div>
+              <p class="text-xs text-slate-500 mt-1">Deploys Relievers to Coal, East, West, or FWS sections automatically.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 4: ADMIN APPROVAL PANEL ==================== -->
+      <section id="page-approvals" class="page-section hidden space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Leave Approval Panel</h2>
+              <p class="text-xs text-slate-500">Review employee leave requests, verify daily slot limits (max 3/day), and approve or reject.</p>
+            </div>
+            <div class="flex gap-2">
+              <select id="approval-filter" onchange="renderApprovalPanel()" class="px-3 py-1.5 text-xs sm:text-sm border border-slate-300 rounded-xl bg-white font-medium">
+                <option value="ALL">All Requests</option>
+                <option value="Pending" selected>Pending Only</option>
+                <option value="Approved">Approved</option>
+                <option value="Rejected">Rejected</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="approval-list-container" class="divide-y divide-slate-100 mt-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 5: OLD REPORTS & LEAVE ARCHIVE ==================== -->
+      <section id="page-reports" class="page-section hidden space-y-6">
+        <!-- Analytics Summary Row -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+            <div class="text-xs font-medium text-slate-500">Filtered Requests</div>
+            <div id="rep-stat-requests" class="text-2xl font-bold text-slate-900 mt-1">0</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+            <div class="text-xs font-medium text-slate-500">Approved Leave Days</div>
+            <div id="rep-stat-approved-days" class="text-2xl font-bold text-emerald-600 mt-1">0</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+            <div class="text-xs font-medium text-slate-500">Pending Leave Days</div>
+            <div id="rep-stat-pending-days" class="text-2xl font-bold text-amber-600 mt-1">0</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+            <div class="text-xs font-medium text-slate-500">Rejected / Cancelled</div>
+            <div id="rep-stat-rejected" class="text-2xl font-bold text-rose-600 mt-1">0</div>
+          </div>
+        </div>
+
+        <!-- Filter & Export Bar -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Old Reports & Historical Leave Archive</h2>
+              <p class="text-xs text-slate-500">Inspect past months, current bookings, and advance requests by section (Coal, East, West, FWS), relay, or employee.</p>
+            </div>
+            <div class="flex flex-wrap gap-2 self-start sm:self-auto">
+              <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-2xs flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Month & Year</label>
+              <select id="rep-filter-month" onchange="renderReportsPage()" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl bg-white">
+                <option value="ALL">All Months (Complete Archive)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Entry Type</label>
+              <select id="rep-filter-type" onchange="renderReportsPage()" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl bg-white">
+                <option value="ALL">Leave & Rest</option>
+                <option value="Leave">Employee Leave Only</option>
+                <option value="Rest">Rest Seat Only</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Employee</label>
+              <select id="rep-filter-emp" onchange="renderReportsPage()" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl bg-white">
+                <option value="ALL">All Employees</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Section / Duty</label>
+              <select id="rep-filter-section" onchange="renderReportsPage()" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl bg-white">
+                <option value="ALL">All Sections</option>
+                <option value="Coal">Fixed - Coal</option>
+                <option value="East">Fixed - East</option>
+                <option value="West">Fixed - West</option>
+                <option value="FWS">Fixed - FWS</option>
+                <option value="Reliever">Reliever</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Relay</label>
+              <select id="rep-filter-relay" onchange="renderReportsPage()" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl bg-white">
+                <option value="ALL">All Relays</option>
+                <option value="A">Relay A</option>
+                <option value="B">Relay B</option>
+                <option value="C">Relay C</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Status</label>
+              <select id="rep-filter-status" onchange="renderReportsPage()" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl bg-white">
+                <option value="ALL">All Statuses</option>
+                <option value="Approved">Approved / Active</option>
+                <option value="Pending">Pending</option>
+                <option value="Rejected">Rejected</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Detailed Historical Records Table -->
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-4">Ref ID</th>
+                  <th class="py-3 px-4">Type</th>
+                  <th class="py-3 px-4">Employee / Slot</th>
+                  <th class="py-3 px-4">Relay & Section</th>
+                  <th class="py-3 px-4">Dates</th>
+                  <th class="py-3 px-4">Days</th>
+                  <th class="py-3 px-4">Reason / Note</th>
+                  <th class="py-3 px-4">Status</th>
+                </tr>
+              </thead>
+              <tbody id="reports-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Employee Leave Balance Summary Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Employee Quota & Utilization Summary</h3>
+            <p class="text-xs text-slate-500">Cumulative approved leaves, pending requests, and remaining leave balance per employee.</p>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-2.5 px-4">ID</th>
+                  <th class="py-2.5 px-4">Name</th>
+                  <th class="py-2.5 px-4">Relay</th>
+                  <th class="py-2.5 px-4">Section / Type</th>
+                  <th class="py-2.5 px-4">Total Quota</th>
+                  <th class="py-2.5 px-4">Approved Used</th>
+                  <th class="py-2.5 px-4">Pending</th>
+                  <th class="py-2.5 px-4">Remaining Balance</th>
+                </tr>
+              </thead>
+              <tbody id="reports-summary-body" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 6: ADMIN SETTINGS ==================== -->
+      <section id="page-settings" class="page-section hidden space-y-6">
+        <!-- Settings Banner -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Admin System Settings & Rules</h2>
+            <p class="text-xs text-slate-500">Configure daily leave limits, calendar booking rules, admin login credentials, portal title, and JSON backups.</p>
+          </div>
+          <span id="settings-saved-pill" class="hidden px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold">
+            ✓ All Changes Saved
+          </span>
+        </div>
+
+        <form onsubmit="saveSystemSettings(event)" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Card A: Leave & Calendar Rules -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 sm:p-6 space-y-4">
+            <div class="border-b border-slate-100 pb-3">
+              <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md bg-amber-100 text-amber-800">Calendar & Quota Rules</span>
+              <h3 class="text-base font-bold text-slate-900 mt-1">Leave & Daily Cap Configuration</h3>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Daily Leave Limit (Max Employees on Leave Per Day) *</label>
+              <div class="flex items-center gap-2">
+                <input type="number" id="set-daily-limit" min="1" max="50" required class="w-32 px-3.5 py-2 text-sm font-bold border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                <span class="text-xs text-slate-500">employees / day (Default: 3)</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">Automatically locks any calendar date once this many employees have booked leave.</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Default Annual Leave Quota (New Employees)</label>
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="number" id="set-default-quota" min="0" max="365" required class="w-32 px-3.5 py-2 text-sm font-bold border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                <button type="button" onclick="applyDefaultQuotaToAllEmployees()" class="px-3 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-amber-100 text-slate-800 hover:text-amber-900 border border-slate-200 transition-colors">
+                  Apply Quota to All Employees
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-2.5 pt-2 border-t border-slate-100">
+              <label class="flex items-start gap-2.5 cursor-pointer">
+                <input type="checkbox" id="set-count-pending-cap" class="mt-0.5 w-4 h-4 rounded text-amber-500 focus:ring-amber-500" />
+                <span class="text-xs text-slate-700">
+                  <strong class="block text-slate-900">Reserve Slots on Pending Requests (Recommended)</strong>
+                  Count both <em>Pending</em> and <em>Approved</em> leaves toward the daily limit so dates cannot be overbooked. Uncheck to count only <em>Approved</em> leaves.
+                </span>
+              </label>
+
+              <label class="flex items-start gap-2.5 cursor-pointer">
+                <input type="checkbox" id="set-emp-next-month" class="mt-0.5 w-4 h-4 rounded text-amber-500 focus:ring-amber-500" />
+                <span class="text-xs text-slate-700">
+                  <strong class="block text-slate-900">Allow Employees to Book Next Month in Advance</strong>
+                  When unchecked, only Admins can edit Next Month's leave calendar.
+                </span>
+              </label>
+            </div>
+
+            <div class="pt-2">
+              <button type="submit" class="w-full sm:w-auto px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs sm:text-sm rounded-xl shadow-xs transition-all">
+                Save Leave & Calendar Rules
+              </button>
+            </div>
+          </div>
+
+          <!-- Card B: Admin Credentials & Portal Branding -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 sm:p-6 space-y-4">
+            <div class="border-b border-slate-100 pb-3">
+              <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md bg-sky-100 text-sky-800">Security & Identity</span>
+              <h3 class="text-base font-bold text-slate-900 mt-1">Admin Credentials & Portal Title</h3>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Portal / Site Title *</label>
+              <input type="text" id="set-portal-title" required placeholder="MineOps Workforce Portal" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Admin Username *</label>
+                <input type="text" id="set-admin-user" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Admin Password / PIN *</label>
+                <input type="text" id="set-admin-pass" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <button type="submit" class="w-full sm:w-auto px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-xs transition-all">
+                Update Credentials & Title
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Card C: Google Sheets / Apps Script Live Cloud Sync -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md bg-teal-100 text-teal-800">Multi-Device Cloud Sync</span>
+              <h3 class="text-base font-bold text-slate-900 mt-1">Google Sheets + Apps Script Live Sync</h3>
+              <p class="text-xs text-slate-500">Sync all employees, leaves, and approvals across Mobile & PC automatically using a free Google Sheet.</p>
+            </div>
+            <button type="button" onclick="openAppsScriptCodeModal()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 text-xs font-semibold transition-colors flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+              <span>View / Copy Apps Script Code</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+            <div class="lg:col-span-8">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Google Apps Script Web App URL</label>
+              <input type="url" id="set-gsheet-url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3.5 py-2 text-xs sm:text-sm font-mono border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div class="lg:col-span-4 flex items-center gap-3 pb-1">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input type="checkbox" id="set-gsheet-enabled" class="w-4 h-4 rounded text-teal-600 focus:ring-teal-500" />
+                <span class="text-xs font-semibold text-slate-800">Enable Auto-Sync</span>
+              </label>
+              <button type="button" onclick="testAndSaveGoogleSheetConfig()" class="ml-auto px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-2xs transition-colors">
+                Test & Save URL
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+            <div class="text-[11px] text-slate-500">
+              Tip: For permanent multi-device access without pasting the URL on every phone, paste your URL inside <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 font-mono">DEFAULT_APPS_SCRIPT_URL</code> at the top of <code class="font-mono">index.html</code>.
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="pushToGoogleSheet(true)" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors">
+                ↑ Push Local Data to Google Sheet
+              </button>
+              <button type="button" onclick="pullFromGoogleSheet(true)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-semibold transition-colors">
+                ↓ Pull Latest from Google Sheet
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card D: Data Management & Backup -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 sm:p-6 space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md bg-emerald-100 text-emerald-800">Backup & Recovery</span>
+            <h3 class="text-base font-bold text-slate-900 mt-1">Data Management, JSON Backup & Reset</h3>
+            <p class="text-xs text-slate-500">Export your entire employee master and leave history as a JSON file, restore from a backup, or reset demo records.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" onclick="exportBackupJSON()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-2xs flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span>Export Full JSON Backup</span>
+            </button>
+
+            <label class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-2xs cursor-pointer flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              <span>Import JSON Backup</span>
+              <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+            </label>
+
+            <button type="button" onclick="confirmResetDemoData()" class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-semibold">
+              Reset to Sample Demo Data
+            </button>
+
+            <button type="button" onclick="confirmClearEmployees()" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-xs font-semibold transition-colors">
+              Clear All Employees & Leaves
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    /*************************************************************************
+     * 1. STATE & HYBRID STORAGE (OFFLINE LOCALSTORAGE + GOOGLE SHEETS SYNC)
+     *************************************************************************/
+    // Paste your deployed Google Apps Script Web App URL below before uploading
+    // to GitHub Pages / Ono Hosting so all devices sync automatically!
+    const DEFAULT_APPS_SCRIPT_URL = "";
+
+    const STORAGE_KEY = 'mineops_workforce_portal_v1';
+    const GSHEET_CFG_KEY = 'mineops_gsheet_sync_v1';
+
+    function loadGoogleSheetConfig() {
+      try {
+        const raw = localStorage.getItem(GSHEET_CFG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.url && DEFAULT_APPS_SCRIPT_URL) {
+            parsed.url = DEFAULT_APPS_SCRIPT_URL;
+            parsed.enabled = true;
+          }
+          return parsed;
+        }
+      } catch (e) {}
+      return {
+        url: DEFAULT_APPS_SCRIPT_URL || '',
+        enabled: !!DEFAULT_APPS_SCRIPT_URL
+      };
+    }
+
+    let gsheetConfig = loadGoogleSheetConfig();
+    let hasPendingSync = false;
+    let isSyncingNow = false;
+    let syncDebounceTimer = null;
+
+    // Default sample employees across Relays A, B, C and Fixed (Coal, East, West, FWS) + Reliever
+    function getDefaultSampleData() {
+      const today = new Date();
+      const y = today.getFullYear();
+      const m = String(today.getMonth() + 1).padStart(2, '0');
+      const d10 = `${y}-${m}-10`;
+      const d15 = `${y}-${m}-15`;
+
+      // Historical months for Old Reports testing
+      const prev1 = new Date(today.getFullYear(), today.getMonth() - 1, 12);
+      const prev1b = new Date(today.getFullYear(), today.getMonth() - 1, 22);
+      const prev2 = new Date(today.getFullYear(), today.getMonth() - 2, 8);
+      const prev3 = new Date(today.getFullYear(), today.getMonth() - 3, 18);
+
+      return {
+        settings: {
+          portalTitle: 'MineOps Workforce Portal',
+          adminUser: 'admin',
+          adminPass: '1234',
+          dailyLeaveCap: 3,
+          defaultLeaveQuota: 15,
+          countPendingInCap: true,
+          allowEmpNextMonth: false
+        },
+        employees: [
+          { id: 'EMP01', name: 'Rajesh Kumar', designation: 'Shovel Operator', relay: 'A', dutyType: 'Fixed', section: 'Coal', leaveLimit: 15, pin: '1111' },
+          { id: 'EMP02', name: 'Suresh Yadav', designation: 'Dumper Operator', relay: 'A', dutyType: 'Fixed', section: 'East', leaveLimit: 15, pin: '1111' },
+          { id: 'EMP03', name: 'Amitabh Verma', designation: 'Shift Supervisor', relay: 'A', dutyType: 'Reliever', section: 'N/A', leaveLimit: 18, pin: '1111' },
+          { id: 'EMP04', name: 'Manoj Tiwari', designation: 'Drill Operator', relay: 'B', dutyType: 'Fixed', section: 'West', leaveLimit: 15, pin: '2222' },
+          { id: 'EMP05', name: 'Deepak Sharma', designation: 'Workshop Fitter', relay: 'B', dutyType: 'Fixed', section: 'FWS', leaveLimit: 15, pin: '2222' },
+          { id: 'EMP06', name: 'Rakesh Singh', designation: 'Dozer Operator', relay: 'B', dutyType: 'Reliever', section: 'N/A', leaveLimit: 15, pin: '2222' },
+          { id: 'EMP07', name: 'Santosh Patel', designation: 'Mining Sirdar', relay: 'C', dutyType: 'Fixed', section: 'East', leaveLimit: 20, pin: '3333' },
+          { id: 'EMP08', name: 'Vikas Gupta', designation: 'FWS Welder', relay: 'C', dutyType: 'Fixed', section: 'FWS', leaveLimit: 15, pin: '3333' },
+          { id: 'EMP09', name: 'Anil Chauhan', designation: 'Pump Operator', relay: 'C', dutyType: 'Reliever', section: 'N/A', leaveLimit: 15, pin: '3333' }
+        ],
+        leaveRequests: [
+          {
+            id: 'REQ-0874',
+            empId: 'EMP06',
+            dates: [formatDateYMD(prev3)],
+            reason: 'Medical leave (3 Months Ago)',
+            status: 'Approved',
+            createdAt: prev3.toISOString()
+          },
+          {
+            id: 'REQ-0901',
+            empId: 'EMP05',
+            dates: [formatDateYMD(prev2)],
+            reason: 'Festival home visit (2 Months Ago)',
+            status: 'Approved',
+            createdAt: prev2.toISOString()
+          },
+          {
+            id: 'REQ-0942',
+            empId: 'EMP08',
+            dates: [formatDateYMD(prev1)],
+            reason: 'Family wedding ceremony (Last Month)',
+            status: 'Approved',
+            createdAt: prev1.toISOString()
+          },
+          {
+            id: 'REQ-0955',
+            empId: 'EMP03',
+            dates: [formatDateYMD(prev1b)],
+            reason: 'Personal work (Last Month)',
+            status: 'Rejected',
+            createdAt: prev1b.toISOString()
+          },
+          {
+            id: 'REQ-1001',
+            empId: 'EMP01',
+            dates: [d10],
+            reason: 'Personal family work',
+            status: 'Approved',
+            createdAt: new Date().toISOString()
+          },
+          {
+            id: 'REQ-1002',
+            empId: 'EMP04',
+            dates: [d10],
+            reason: 'Medical checkup',
+            status: 'Approved',
+            createdAt: new Date().toISOString()
+          },
+          {
+            id: 'REQ-1003',
+            empId: 'EMP07',
+            dates: [d10],
+            reason: 'Home town visit',
+            status: 'Approved',
+            createdAt: new Date().toISOString()
+          },
+          {
+            id: 'REQ-1004',
+            empId: 'EMP02',
+            dates: [d15],
+            reason: 'Urgent bank work',
+            status: 'Pending',
+            createdAt: new Date().toISOString()
+          }
+        ],
+        restAllocations: [],
+        adminBlockedDates: []
+      };
+    }
+
+    let appState = loadState();
+    let currentSession = null;
+    let activePage = 'employees';
+    let calendarMonthOffset = 0;
+    let selectedDatesForRequest = [];
+    let adminFocusedDate = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.settings && Array.isArray(parsed.employees)) {
+            if (!Array.isArray(parsed.restAllocations)) parsed.restAllocations = [];
+            if (!Array.isArray(parsed.adminBlockedDates)) parsed.adminBlockedDates = [];
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.error('Failed to read localStorage:', e);
+      }
+      const initial = getDefaultSampleData();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+      } catch (e) {}
+      return initial;
+    }
+
+    function getActiveAppsScriptURL() {
+      if (!gsheetConfig || !gsheetConfig.enabled) return '';
+      return (gsheetConfig.url || DEFAULT_APPS_SCRIPT_URL || '').trim();
+    }
+
+    function updateStorageBadge() {
+      const badge = document.getElementById('storage-mode-badge');
+      const dot = document.getElementById('storage-dot');
+      const label = document.getElementById('storage-label');
+      if (!badge) return;
+
+      badge.classList.remove('hidden');
+      badge.classList.add('inline-flex');
+
+      const activeUrl = getActiveAppsScriptURL();
+      if (!activeUrl) {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        label.textContent = 'Local Mode';
+      } else if (isSyncingNow) {
+        dot.className = 'w-2 h-2 rounded-full bg-sky-400 animate-ping';
+        label.textContent = 'Syncing Sheet...';
+      } else if (hasPendingSync) {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+        label.textContent = 'Sync Retry (Click)';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        label.textContent = 'Synced with Google Sheet';
+      }
+    }
+
+    function saveState(stateToSave = appState) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
+      } catch (e) {
+        showToast('Warning: Could not save to browser storage.', 'error');
+      }
+
+      const activeUrl = getActiveAppsScriptURL();
+      if (activeUrl) {
+        hasPendingSync = true;
+        updateStorageBadge();
+        clearTimeout(syncDebounceTimer);
+        syncDebounceTimer = setTimeout(() => {
+          pushToGoogleSheet(false);
+        }, 450);
+      }
+    }
+
+    async function pushToGoogleSheet(notify = true) {
+      const activeUrl = getActiveAppsScriptURL();
+      if (!activeUrl) {
+        if (notify) showToast('Enter & enable your Google Apps Script URL in Admin Settings first.', 'info');
+        return;
+      }
+
+      isSyncingNow = true;
+      updateStorageBadge();
+
+      try {
+        // Using text/plain avoids CORS preflight OPTIONS requests on Google Apps Script
+        const res = await fetch(activeUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'save',
+            updatedAt: new Date().toISOString(),
+            data: appState
+          })
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const result = await res.json();
+        if (result && result.ok === false) {
+          throw new Error(result.error || 'Apps Script returned an error');
+        }
+
+        hasPendingSync = false;
+        if (notify) showToast('Data synced to Google Sheet successfully!');
+      } catch (err) {
+        hasPendingSync = true;
+        if (notify) showToast(`Google Sheet Push Failed: ${err.message}`, 'error');
+      } finally {
+        isSyncingNow = false;
+        updateStorageBadge();
+      }
+    }
+
+    async function pullFromGoogleSheet(notify = true) {
+      const activeUrl = getActiveAppsScriptURL();
+      if (!activeUrl) {
+        if (notify) showToast('Running in Local Mode. Add Google Apps Script URL in Settings to sync.', 'info');
+        return;
+      }
+
+      isSyncingNow = true;
+      updateStorageBadge();
+
+      try {
+        const sep = activeUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${activeUrl}${sep}action=load&t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const payload = await res.json();
+
+        const remoteData = payload && payload.data ? payload.data : payload;
+        if (remoteData && remoteData.settings && Array.isArray(remoteData.employees)) {
+          if (!Array.isArray(remoteData.restAllocations)) remoteData.restAllocations = [];
+          if (!Array.isArray(remoteData.adminBlockedDates)) remoteData.adminBlockedDates = [];
+          appState = remoteData;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+          hasPendingSync = false;
+          applyPortalBranding();
+          populateQuickEmployeeLogin();
+          updatePendingBadge();
+          if (currentSession) switchPage(activePage);
+          if (notify) showToast('Loaded latest data from Google Sheet!');
+        } else if (notify) {
+          showToast('Google Sheet is currently empty. Click "Push Local Data to Google Sheet" to initialize.', 'info');
+        }
+      } catch (err) {
+        if (notify) showToast(`Google Sheet Fetch: ${err.message}`, 'error');
+      } finally {
+        isSyncingNow = false;
+        updateStorageBadge();
+      }
+    }
+
+    function syncNow() {
+      const activeUrl = getActiveAppsScriptURL();
+      if (!activeUrl) {
+        showToast('Local Mode active. Configure Google Apps Script URL in Admin Settings for live sync.', 'info');
+        return;
+      }
+      if (hasPendingSync) {
+        pushToGoogleSheet(true);
+      } else {
+        pullFromGoogleSheet(true);
+      }
+    }
+
+    /*************************************************************************
+     * 2. UTILITY & DATE HELPERS (Timezone-Safe YYYY-MM-DD)
+     *************************************************************************/
+    function formatDateYMD(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDisplayDate(ymd) {
+      const [y, m, d] = ymd.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-slate-900 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-800',
+        info: 'bg-amber-500 text-slate-950 border-amber-600'
+      };
+      el.className = `toast-enter pointer-events-auto px-4 py-3 rounded-xl shadow-lg border-l-4 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 ${colors[type] || colors.success}`;
+      el.innerHTML = `<span>${escapeHTML(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s';
+        setTimeout(() => el.remove(), 220);
+      }, 3200);
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function openModal(title, bodyHTML, footerButtons) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHTML;
+      const footer = document.getElementById('modal-footer');
+      footer.innerHTML = '';
+      footerButtons.forEach(btn => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = btn.label;
+        b.className = btn.className || 'px-4 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800';
+        b.onclick = () => {
+          if (btn.onClick) btn.onClick();
+          if (btn.closeOnClick !== false) closeModal();
+        };
+        footer.appendChild(b);
+      });
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    /*************************************************************************
+     * 3. LOGIN & SESSION MANAGEMENT
+     *************************************************************************/
+    function populateQuickEmployeeLogin() {
+      const select = document.getElementById('quick-emp-select');
+      select.innerHTML = '<option value="">-- Choose an employee to auto-fill --</option>';
+      appState.employees.forEach(emp => {
+        const opt = document.createElement('option');
+        opt.value = emp.id;
+        opt.textContent = `${emp.id} - ${emp.name} (Relay ${emp.relay} • ${emp.dutyType === 'Fixed' ? emp.section : 'Reliever'})`;
+        select.appendChild(opt);
+      });
+      document.getElementById('hint-admin-creds').textContent = `${appState.settings.adminUser} / ${appState.settings.adminPass}`;
+    }
+
+    function switchLoginRole(role) {
+      const btnEmp = document.getElementById('tab-btn-emp');
+      const btnAdmin = document.getElementById('tab-btn-admin');
+      const formEmp = document.getElementById('form-emp-login');
+      const formAdmin = document.getElementById('form-admin-login');
+
+      if (role === 'employee') {
+        btnEmp.className = 'py-2.5 text-sm font-semibold rounded-xl bg-white text-slate-900 shadow-xs transition-all';
+        btnAdmin.className = 'py-2.5 text-sm font-semibold rounded-xl text-slate-600 hover:text-slate-900 transition-all';
+        formEmp.classList.remove('hidden');
+        formAdmin.classList.add('hidden');
+      } else {
+        btnAdmin.className = 'py-2.5 text-sm font-semibold rounded-xl bg-white text-slate-900 shadow-xs transition-all';
+        btnEmp.className = 'py-2.5 text-sm font-semibold rounded-xl text-slate-600 hover:text-slate-900 transition-all';
+        formAdmin.classList.remove('hidden');
+        formEmp.classList.add('hidden');
+      }
+    }
+
+    function fillEmployeeLogin(empId) {
+      if (!empId) return;
+      const emp = appState.employees.find(e => e.id === empId);
+      if (emp) {
+        document.getElementById('emp-login-id').value = emp.id;
+        document.getElementById('emp-login-pin').value = emp.pin;
+      }
+    }
+
+    function fillAdminDemo() {
+      document.getElementById('admin-login-user').value = appState.settings.adminUser;
+      document.getElementById('admin-login-pass').value = appState.settings.adminPass;
+    }
+
+    function handleEmployeeLogin(e) {
+      e.preventDefault();
+      const query = document.getElementById('emp-login-id').value.trim().toLowerCase();
+      const pin = document.getElementById('emp-login-pin').value.trim();
+
+      const emp = appState.employees.find(
+        item => (item.id.toLowerCase() === query || item.name.toLowerCase() === query) && item.pin === pin
+      );
+
+      if (!emp) {
+        showToast('Invalid Employee ID/Name or PIN. Try the Quick Select dropdown.', 'error');
+        return;
+      }
+
+      currentSession = { role: 'employee', empId: emp.id };
+      enterDashboard();
+      showToast(`Welcome, ${emp.name}!`);
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById('admin-login-user').value.trim();
+      const pass = document.getElementById('admin-login-pass').value.trim();
+
+      if (user === appState.settings.adminUser && pass === appState.settings.adminPass) {
+        currentSession = { role: 'admin' };
+        enterDashboard();
+        showToast('Logged in as Administrator');
+      } else {
+        showToast('Incorrect Admin Username or Password.', 'error');
+      }
+    }
+
+    function logout() {
+      currentSession = null;
+      selectedDatesForRequest = [];
+      adminFocusedDate = null;
+      calendarMonthOffset = 0;
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('flex');
+      document.getElementById('login-view').classList.remove('hidden');
+      populateQuickEmployeeLogin();
+    }
+
+    function enterDashboard() {
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+      document.getElementById('app-view').classList.add('flex');
+
+      const isAdmin = currentSession.role === 'admin';
+
+      // Configure header identity
+      if (isAdmin) {
+        document.getElementById('header-role-badge').textContent = 'Administrator Access';
+        document.getElementById('header-user-name').textContent = 'System Admin';
+        document.getElementById('header-user-sub').textContent = 'Full Control & Approvals';
+      } else {
+        const emp = getLoggedInEmployee();
+        document.getElementById('header-role-badge').textContent = `Employee • Relay ${emp.relay}`;
+        document.getElementById('header-user-name').textContent = `${emp.name} (${emp.id})`;
+        document.getElementById('header-user-sub').textContent = `${emp.designation} • ${emp.dutyType === 'Fixed' ? emp.section + ' Section' : 'Reliever'}`;
+      }
+
+      // Show/Hide Admin-Only Tabs & UI blocks
+      document.querySelectorAll('.admin-only-tab').forEach(el => {
+        el.classList.toggle('hidden', !isAdmin);
+      });
+
+      updateStorageBadge(false);
+      document.getElementById('admin-emp-form-card').classList.toggle('hidden', !isAdmin);
+      document.querySelectorAll('.admin-col').forEach(el => {
+        el.classList.toggle('hidden', !isAdmin);
+      });
+
+      document.getElementById('employee-leave-box').classList.toggle('hidden', isAdmin);
+      document.getElementById('employee-history-box').classList.toggle('hidden', isAdmin);
+      document.getElementById('admin-calendar-box').classList.toggle('hidden', !isAdmin);
+
+      // Month switcher visibility for employees
+      const canEmpSeeNext = appState.settings.allowEmpNextMonth;
+      const monthSwitcher = document.getElementById('month-switcher-controls');
+      if (isAdmin || canEmpSeeNext) {
+        monthSwitcher.classList.remove('hidden');
+      } else {
+        monthSwitcher.classList.add('hidden');
+        calendarMonthOffset = 0;
+      }
+
+      resetEmployeeForm();
+      updatePendingBadge();
+      switchPage('employees');
+    }
+
+    function getLoggedInEmployee() {
+      if (!currentSession || currentSession.role !== 'employee') return null;
+      return appState.employees.find(e => e.id === currentSession.empId) || null;
+    }
+
+    function switchPage(pageName) {
+      // Guard admin pages
+      if ((pageName === 'approvals' || pageName === 'settings' || pageName === 'reports') && currentSession?.role !== 'admin') {
+        showToast('Access denied: Admin privileges required.', 'error');
+        return;
+      }
+
+      activePage = pageName;
+
+      // Update active nav tab styling
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isTarget = btn.getAttribute('data-page') === pageName;
+        if (isTarget) {
+          btn.className = 'nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-2 bg-amber-500 text-slate-950 shadow-xs';
+        } else {
+          const isAdminOnly = btn.classList.contains('admin-only-tab');
+          const hideClass = (isAdminOnly && currentSession?.role !== 'admin') ? 'hidden' : '';
+          btn.className = `nav-tab ${isAdminOnly ? 'admin-only-tab' : ''} ${hideClass} px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-2 text-slate-300 hover:bg-slate-800 hover:text-white`;
+        }
+      });
+
+      // Switch visible section
+      document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`page-${pageName}`).classList.remove('hidden');
+
+      // Render page-specific content
+      if (pageName === 'employees') {
+        renderEmployeeStats();
+        renderEmployeeTable();
+      } else if (pageName === 'calendar') {
+        renderCalendar();
+        if (currentSession.role === 'employee') {
+          renderEmployeeLeaveSidebar();
+        } else {
+          renderAdminDateInspector();
+        }
+      } else if (pageName === 'approvals') {
+        renderApprovalPanel();
+      } else if (pageName === 'reports') {
+        populateReportFilters();
+        renderReportsPage();
+      } else if (pageName === 'settings') {
+        loadSettingsForm();
+      }
+    }
+
+    /*************************************************************************
+     * 4. PAGE 1: EMPLOYEE MASTER LOGIC
+     *************************************************************************/
+    function toggleSectionField() {
+      const dutyType = document.getElementById('emp-duty-type').value;
+      const wrapper = document.getElementById('emp-section-wrapper');
+      const sectionSelect = document.getElementById('emp-section');
+      if (dutyType === 'Reliever') {
+        wrapper.classList.add('opacity-50');
+        sectionSelect.disabled = true;
+      } else {
+        wrapper.classList.remove('opacity-50');
+        sectionSelect.disabled = false;
+      }
+    }
+
+    function getEmployeeLeaveStats(empId) {
+      const emp = appState.employees.find(e => e.id === empId);
+      const limit = emp ? Number(emp.leaveLimit) : 0;
+      let approvedDays = 0;
+      let pendingDays = 0;
+
+      appState.leaveRequests.forEach(req => {
+        if (req.empId === empId) {
+          if (req.status === 'Approved') approvedDays += req.dates.length;
+          else if (req.status === 'Pending') pendingDays += req.dates.length;
+        }
+      });
+
+      const remaining = Math.max(0, limit - (approvedDays + pendingDays));
+      return { limit, approvedDays, pendingDays, remaining };
+    }
+
+    function renderEmployeeStats() {
+      const total = appState.employees.length;
+      const rA = appState.employees.filter(e => e.relay === 'A').length;
+      const rB = appState.employees.filter(e => e.relay === 'B').length;
+      const rC = appState.employees.filter(e => e.relay === 'C').length;
+      const fixed = appState.employees.filter(e => e.dutyType === 'Fixed').length;
+      const relievers = appState.employees.filter(e => e.dutyType === 'Reliever').length;
+
+      document.getElementById('stat-total-emp').textContent = total;
+      document.getElementById('stat-relays').textContent = `${rA} / ${rB} / ${rC}`;
+      document.getElementById('stat-fixed').textContent = fixed;
+      document.getElementById('stat-relievers').textContent = relievers;
+    }
+
+    function renderEmployeeTable() {
+      const tbody = document.getElementById('employee-table-body');
+      const search = document.getElementById('search-emp').value.trim().toLowerCase();
+      const relayFilter = document.getElementById('filter-relay').value;
+      const sectionFilter = document.getElementById('filter-section').value;
+      const isAdmin = currentSession?.role === 'admin';
+
+      const filtered = appState.employees.filter(emp => {
+        const matchesSearch =
+          emp.id.toLowerCase().includes(search) ||
+          emp.name.toLowerCase().includes(search) ||
+          emp.designation.toLowerCase().includes(search);
+        const matchesRelay = relayFilter === 'ALL' || emp.relay === relayFilter;
+        let matchesSection = true;
+        if (sectionFilter === 'Reliever') {
+          matchesSection = emp.dutyType === 'Reliever';
+        } else if (sectionFilter !== 'ALL') {
+          matchesSection = emp.dutyType === 'Fixed' && emp.section === sectionFilter;
+        }
+        return matchesSearch && matchesRelay && matchesSection;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-sm text-slate-400">No employees match the current filter.</td></tr>`;
+        return;
+      }
+
+      const sectionColors = {
+        Coal: 'bg-slate-800 text-white',
+        East: 'bg-sky-100 text-sky-800 border border-sky-200',
+        West: 'bg-indigo-100 text-indigo-800 border border-indigo-200',
+        FWS: 'bg-teal-100 text-teal-800 border border-teal-200'
+      };
+
+      tbody.innerHTML = filtered
+        .map(emp => {
+          const stats = getEmployeeLeaveStats(emp.id);
+          const relayBadge = {
+            A: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+            B: 'bg-amber-100 text-amber-800 border-amber-200',
+            C: 'bg-purple-100 text-purple-800 border-purple-200'
+          }[emp.relay] || 'bg-slate-100 text-slate-800';
+
+          const dutyBadge =
+            emp.dutyType === 'Fixed'
+              ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${sectionColors[emp.section] || 'bg-sky-100 text-sky-800'}">Fixed • ${escapeHTML(emp.section)}</span>`
+              : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300">Reliever</span>`;
+
+          return `
+            <tr class="hover:bg-slate-50/80 transition-colors">
+              <td class="py-3 px-4 font-mono text-xs font-bold text-slate-700">${escapeHTML(emp.id)}</td>
+              <td class="py-3 px-4 font-semibold text-slate-900">${escapeHTML(emp.name)}</td>
+              <td class="py-3 px-4 text-slate-600 text-xs sm:text-sm">${escapeHTML(emp.designation)}</td>
+              <td class="py-3 px-4">
+                <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold border ${relayBadge}">Relay ${escapeHTML(emp.relay)}</span>
+              </td>
+              <td class="py-3 px-4">${dutyBadge}</td>
+              <td class="py-3 px-4">
+                <div class="text-xs font-bold text-slate-800">${stats.remaining} / ${stats.limit} Left</div>
+                <div class="text-[11px] text-slate-400">${stats.approvedDays} used • ${stats.pendingDays} pending</div>
+              </td>
+              <td class="py-3 px-4 font-mono text-xs text-slate-500 ${isAdmin ? '' : 'hidden'}">${escapeHTML(emp.pin)}</td>
+              <td class="py-3 px-4 text-right whitespace-nowrap ${isAdmin ? '' : 'hidden'}">
+                <button onclick="editEmployee('${escapeHTML(emp.id)}')" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 mr-1 transition-colors">Edit</button>
+                <button onclick="confirmDeleteEmployee('${escapeHTML(emp.id)}')" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white transition-colors">Delete</button>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function handleSaveEmployee(e) {
+      e.preventDefault();
+      if (currentSession?.role !== 'admin') return;
+
+      const originalId = document.getElementById('edit-emp-original-id').value.trim();
+      const id = document.getElementById('emp-id').value.trim().toUpperCase();
+      const name = document.getElementById('emp-name').value.trim();
+      const designation = document.getElementById('emp-designation').value.trim();
+      const relay = document.getElementById('emp-relay').value;
+      const dutyType = document.getElementById('emp-duty-type').value;
+      const section = dutyType === 'Fixed' ? document.getElementById('emp-section').value : 'N/A';
+      const leaveLimit = Math.max(0, parseInt(document.getElementById('emp-leave-limit').value, 10) || 0);
+      const pin = document.getElementById('emp-pin').value.trim();
+
+      if (!id || !name || !designation || !pin) {
+        showToast('Please fill all required employee fields.', 'error');
+        return;
+      }
+
+      const duplicate = appState.employees.find(emp => emp.id.toUpperCase() === id && emp.id !== originalId);
+      if (duplicate) {
+        showToast(`Employee ID "${id}" already exists.`, 'error');
+        return;
+      }
+
+      const empObj = { id, name, designation, relay, dutyType, section, leaveLimit, pin };
+
+      if (originalId) {
+        const idx = appState.employees.findIndex(emp => emp.id === originalId);
+        if (idx !== -1) {
+          appState.employees[idx] = empObj;
+          if (originalId !== id) {
+            appState.leaveRequests.forEach(r => {
+              if (r.empId === originalId) r.empId = id;
+            });
+          }
+          showToast(`Updated employee ${name} (${id}).`);
+        }
+      } else {
+        appState.employees.push(empObj);
+        showToast(`Added ${name} (${id}) to Employee Master.`);
+      }
+
+      saveState();
+      resetEmployeeForm();
+      renderEmployeeStats();
+      renderEmployeeTable();
+      populateQuickEmployeeLogin();
+    }
+
+    function editEmployee(empId) {
+      const emp = appState.employees.find(e => e.id === empId);
+      if (!emp) return;
+
+      document.getElementById('edit-emp-original-id').value = emp.id;
+      document.getElementById('emp-id').value = emp.id;
+      document.getElementById('emp-name').value = emp.name;
+      document.getElementById('emp-designation').value = emp.designation;
+      document.getElementById('emp-relay').value = emp.relay;
+      document.getElementById('emp-duty-type').value = emp.dutyType;
+      if (emp.dutyType === 'Fixed') {
+        document.getElementById('emp-section').value = emp.section;
+      }
+      document.getElementById('emp-leave-limit').value = emp.leaveLimit;
+      document.getElementById('emp-pin').value = emp.pin;
+
+      toggleSectionField();
+      document.getElementById('emp-form-title').textContent = `Edit Employee: ${emp.name} (${emp.id})`;
+      document.getElementById('btn-save-emp').textContent = 'Save Employee Changes';
+      document.getElementById('btn-cancel-edit').classList.remove('hidden');
+      document.getElementById('admin-emp-form-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function resetEmployeeForm() {
+      document.getElementById('employee-form').reset();
+      document.getElementById('edit-emp-original-id').value = '';
+      document.getElementById('emp-duty-type').value = 'Fixed';
+      document.getElementById('emp-section').value = 'Coal';
+      document.getElementById('emp-leave-limit').value = appState.settings.defaultLeaveQuota;
+      toggleSectionField();
+      document.getElementById('emp-form-title').textContent = 'Add New Employee';
+      document.getElementById('btn-save-emp').textContent = '+ Add Employee to Master';
+      document.getElementById('btn-cancel-edit').classList.add('hidden');
+    }
+
+    function confirmDeleteEmployee(empId) {
+      const emp = appState.employees.find(e => e.id === empId);
+      if (!emp) return;
+      openModal(
+        'Delete Employee Record?',
+        `Are you sure you want to remove <strong>${escapeHTML(emp.name)} (${escapeHTML(emp.id)})</strong>? Their pending leave requests will also be removed.`,
+        [
+          { label: 'Cancel', className: 'px-4 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800' },
+          {
+            label: 'Delete Employee',
+            className: 'px-4 py-2 text-xs font-semibold rounded-xl bg-rose-600 hover:bg-rose-700 text-white',
+            onClick: () => {
+              appState.employees = appState.employees.filter(e => e.id !== empId);
+              appState.leaveRequests = appState.leaveRequests.filter(r => !(r.empId === empId && r.status === 'Pending'));
+              saveState();
+              renderEmployeeStats();
+              renderEmployeeTable();
+              updatePendingBadge();
+              showToast(`Removed ${emp.name}.`);
+            }
+          }
+        ]
+      );
+    }
+
+    /*************************************************************************
+     * 5. PAGE 2: LEAVE CALENDAR & 3-EMPLOYEE DAILY LOCK LOGIC
+     *************************************************************************/
+    function setCalendarOffset(offset) {
+      if (offset === 1 && currentSession?.role === 'employee' && !appState.settings.allowEmpNextMonth) {
+        showToast('Next month booking is currently restricted to Admin.', 'info');
+        return;
+      }
+      calendarMonthOffset = offset;
+      const btnCur = document.getElementById('btn-month-current');
+      const btnNext = document.getElementById('btn-month-next');
+
+      if (offset === 0) {
+        btnCur.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-2xs transition-all';
+        btnNext.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+      } else {
+        btnNext.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-2xs transition-all';
+        btnCur.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+      }
+      renderCalendar();
+    }
+
+    function getDateSlotDetails(ymd) {
+      if (!Array.isArray(appState.restAllocations)) appState.restAllocations = [];
+      const countPending = appState.settings.countPendingInCap !== false;
+      const cap = Number(appState.settings.dailyLeaveCap) || 3;
+      const leaveBookings = [];
+      const restBookings = [];
+
+      appState.leaveRequests.forEach(req => {
+        const countsTowardCap = req.status === 'Approved' || (countPending && req.status === 'Pending');
+        if (countsTowardCap && req.dates.includes(ymd)) {
+          const emp = appState.employees.find(e => e.id === req.empId);
+          leaveBookings.push({
+            kind: 'Leave',
+            id: req.id,
+            reqId: req.id,
+            empId: req.empId,
+            empName: emp ? emp.name : req.empId,
+            relay: emp ? emp.relay : '?',
+            dutyInfo: emp ? (emp.dutyType === 'Fixed' ? emp.section : 'Reliever') : '',
+            status: req.status,
+            note: req.reason || ''
+          });
+        }
+      });
+
+      appState.restAllocations
+        .filter(r => r.date === ymd)
+        .forEach((r, idx) => {
+          const emp = r.empId ? appState.employees.find(e => e.id === r.empId) : null;
+          restBookings.push({
+            kind: 'Rest',
+            id: r.id,
+            restId: r.id,
+            empId: r.empId || '',
+            empName: emp ? emp.name : (r.label || `Weekly Rest #${idx + 1}`),
+            relay: emp ? emp.relay : '',
+            dutyInfo: emp ? (emp.dutyType === 'Fixed' ? emp.section : 'Reliever') : 'Rest Seat',
+            status: 'Rest',
+            note: r.note || ''
+          });
+        });
+
+      const activeBookings = [...restBookings, ...leaveBookings];
+      const isAdminBlocked = appState.adminBlockedDates.includes(ymd);
+      const isFull = activeBookings.length >= cap || isAdminBlocked;
+
+      return {
+        bookings: activeBookings,
+        leaveBookings,
+        restBookings,
+        leaveCount: leaveBookings.length,
+        restCount: restBookings.length,
+        count: activeBookings.length,
+        cap,
+        isAdminBlocked,
+        isFull
+      };
+    }
+
+    function renderCalendar() {
+      const cap = appState.settings.dailyLeaveCap;
+      document.getElementById('lbl-daily-cap').textContent = cap;
+      document.querySelectorAll('.cap-num').forEach(el => (el.textContent = cap));
+
+      const now = new Date();
+      const targetYear = now.getFullYear();
+      const targetMonth = now.getMonth() + calendarMonthOffset;
+      const firstDayObj = new Date(targetYear, targetMonth, 1);
+      const year = firstDayObj.getFullYear();
+      const month = firstDayObj.getMonth();
+
+      const monthLabel = firstDayObj.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      document.getElementById('calendar-month-title').textContent = monthLabel;
+      document.getElementById('calendar-month-tag').textContent =
+        calendarMonthOffset === 0 ? 'Current Month' : 'Next Month (Advance)';
+
+      const startWeekday = firstDayObj.getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayYMD = formatDateYMD(now);
+      const isAdmin = currentSession?.role === 'admin';
+      const loggedEmp = getLoggedInEmployee();
+
+      const grid = document.getElementById('calendar-grid');
+      let html = '';
+
+      for (let i = 0; i < startWeekday; i++) {
+        html += `<div class="rounded-xl bg-slate-50/70 border border-slate-100"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const ymd = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const slot = getDateSlotDetails(ymd);
+        const isToday = ymd === todayYMD;
+        const isSelectedByEmp = !isAdmin && selectedDatesForRequest.includes(ymd);
+        const isFocusedByAdmin = isAdmin && adminFocusedDate === ymd;
+        const alreadyBookedByThisEmp = loggedEmp && slot.bookings.some(b => b.empId && b.empId === loggedEmp.id);
+
+        let cellStyle = 'bg-emerald-50/70 border-emerald-200 hover:border-emerald-400 cursor-pointer';
+        let badgeStyle = 'bg-emerald-100 text-emerald-800';
+        let statusTag = `${slot.count}/${slot.cap} Free`;
+
+        if (slot.isAdminBlocked) {
+          cellStyle = 'bg-slate-200/80 border-slate-300 text-slate-500 ' + (isAdmin ? 'cursor-pointer' : 'cursor-not-allowed');
+          badgeStyle = 'bg-slate-700 text-white';
+          statusTag = 'Admin Locked';
+        } else if (slot.count >= slot.cap) {
+          cellStyle = 'bg-rose-50 border-rose-300 ' + (isAdmin ? 'cursor-pointer' : 'cursor-not-allowed');
+          badgeStyle = 'bg-rose-600 text-white';
+          statusTag = `${slot.count}/${slot.cap} FULL`;
+        } else if (slot.count > 0) {
+          cellStyle = slot.restCount > 0 && slot.leaveCount === 0
+            ? 'bg-violet-50/80 border-violet-200 hover:border-violet-400 cursor-pointer'
+            : 'bg-sky-50/80 border-sky-200 hover:border-sky-400 cursor-pointer';
+          badgeStyle = slot.restCount > 0 && slot.leaveCount === 0
+            ? 'bg-violet-100 text-violet-800'
+            : 'bg-sky-100 text-sky-800';
+          statusTag = `${slot.count}/${slot.cap}`;
+        }
+
+        if (isSelectedByEmp) {
+          cellStyle = 'bg-amber-500 border-amber-600 text-slate-950 ring-2 ring-amber-400 shadow-sm cursor-pointer';
+          badgeStyle = 'bg-slate-950 text-amber-400';
+          statusTag = 'Selected';
+        } else if (isFocusedByAdmin) {
+          cellStyle += ' ring-2 ring-amber-500 border-amber-500';
+        }
+
+        const miniBreakdown =
+          slot.count > 0 && !slot.isAdminBlocked && !isSelectedByEmp
+            ? `<div class="flex items-center gap-1 mt-0.5">
+                ${slot.leaveCount > 0 ? `<span class="px-1 py-0.2 rounded text-[9px] font-bold bg-sky-100 text-sky-800">${slot.leaveCount}L</span>` : ''}
+                ${slot.restCount > 0 ? `<span class="px-1 py-0.2 rounded text-[9px] font-bold bg-violet-100 text-violet-800">${slot.restCount}R</span>` : ''}
+              </div>`
+            : '';
+
+        const empPills = slot.bookings
+          .slice(0, 3)
+          .map((b, idx) => {
+            if (b.kind === 'Rest') {
+              const restLabel = b.empId ? `R: ${escapeHTML(b.empName.split(' ')[0])}` : escapeHTML(b.empName);
+              const pillColor = isSelectedByEmp
+                ? 'bg-amber-600/40 text-slate-950'
+                : 'bg-violet-100/95 text-violet-900 border border-violet-300/80';
+              return `<div class="truncate text-[10px] leading-tight px-1.5 py-0.5 rounded-md font-semibold ${pillColor}" title="Seat ${idx + 1} [REST]: ${escapeHTML(b.empName)}${b.note ? ' - ' + escapeHTML(b.note) : ''}">${restLabel}</div>`;
+            }
+            const firstName = escapeHTML(b.empName.split(' ')[0]);
+            const secHint = b.dutyInfo ? ` (${escapeHTML(b.dutyInfo)})` : '';
+            const pillColor = isSelectedByEmp
+              ? 'bg-amber-600/40 text-slate-950'
+              : b.status === 'Approved'
+              ? 'bg-white/90 text-slate-800 border border-slate-200/80'
+              : 'bg-amber-100/90 text-amber-900 border border-amber-300/70';
+            return `<div class="truncate text-[10px] leading-tight px-1.5 py-0.5 rounded-md font-medium ${pillColor}" title="Seat ${idx + 1} [LEAVE]: ${escapeHTML(b.empName)} - Relay ${escapeHTML(b.relay)} (${escapeHTML(b.dutyInfo)}) [${b.status}]">${firstName}${secHint}</div>`;
+          })
+          .join('');
+
+        html += `
+          <div onclick="handleCalendarDateClick('${ymd}')" class="calendar-cell rounded-xl border p-1.5 sm:p-2 flex flex-col justify-between select-none ${cellStyle}">
+            <div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs sm:text-sm font-bold ${isToday ? 'w-6 h-6 rounded-full bg-slate-900 text-white flex items-center justify-center text-xs' : ''}">${day}</span>
+                <span class="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded-md ${badgeStyle}">${statusTag}</span>
+              </div>
+              ${miniBreakdown}
+            </div>
+            <div class="space-y-0.5 mt-1 overflow-hidden">
+              ${empPills}
+              ${alreadyBookedByThisEmp ? '<div class="text-[9px] font-bold text-indigo-700">★ You</div>' : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      grid.innerHTML = html;
+    }
+
+    function handleCalendarDateClick(ymd) {
+      const isAdmin = currentSession?.role === 'admin';
+      const slot = getDateSlotDetails(ymd);
+
+      if (isAdmin) {
+        adminFocusedDate = ymd;
+        renderCalendar();
+        renderAdminDateInspector();
+        return;
+      }
+
+      const emp = getLoggedInEmployee();
+      if (!emp) return;
+
+      if (selectedDatesForRequest.includes(ymd)) {
+        selectedDatesForRequest = selectedDatesForRequest.filter(d => d !== ymd);
+        renderCalendar();
+        renderEmployeeLeaveSidebar();
+        return;
+      }
+
+      if (slot.isAdminBlocked) {
+        showToast('This date is locked by Administrator.', 'error');
+        return;
+      }
+
+      if (slot.count >= slot.cap) {
+        showToast(`Date locked: All ${slot.cap}/${slot.cap} seats are occupied (Leave/Rest).`, 'error');
+        return;
+      }
+
+      if (slot.bookings.some(b => b.empId && b.empId === emp.id)) {
+        showToast('You already have a Leave or Rest entry scheduled on this date.', 'info');
+        return;
+      }
+
+      const stats = getEmployeeLeaveStats(emp.id);
+      if (selectedDatesForRequest.length + 1 > stats.remaining) {
+        showToast(`Leave limit reached! You only have ${stats.remaining} remaining leave day(s).`, 'error');
+        return;
+      }
+
+      selectedDatesForRequest.push(ymd);
+      selectedDatesForRequest.sort();
+      renderCalendar();
+      renderEmployeeLeaveSidebar();
+    }
+
+    function clearSelectedDates() {
+      selectedDatesForRequest = [];
+      renderCalendar();
+      renderEmployeeLeaveSidebar();
+    }
+
+    function renderEmployeeLeaveSidebar() {
+      const emp = getLoggedInEmployee();
+      if (!emp) return;
+
+      const stats = getEmployeeLeaveStats(emp.id);
+      document.getElementById('emp-remaining-badge').textContent = `Balance: ${stats.remaining} / ${stats.limit} Days`;
+      document.getElementById('selected-dates-count').textContent = selectedDatesForRequest.length;
+
+      const chipsContainer = document.getElementById('selected-dates-chips');
+      if (selectedDatesForRequest.length === 0) {
+        chipsContainer.innerHTML = `<span class="text-xs text-slate-400 italic">Tap free dates on the calendar...</span>`;
+      } else {
+        chipsContainer.innerHTML = selectedDatesForRequest
+          .map(
+            d => `
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 text-xs font-semibold">
+              ${formatDisplayDate(d)}
+              <button type="button" onclick="handleCalendarDateClick('${d}')" class="hover:text-rose-700 font-bold ml-0.5">&times;</button>
+            </span>`
+          )
+          .join('');
+      }
+
+      const historyContainer = document.getElementById('my-leave-requests-list');
+      const myReqs = appState.leaveRequests
+        .filter(r => r.empId === emp.id)
+        .slice()
+        .reverse();
+
+      if (myReqs.length === 0) {
+        historyContainer.innerHTML = `<div class="text-xs text-slate-400 py-3 text-center">No leave requests submitted yet.</div>`;
+        return;
+      }
+
+      historyContainer.innerHTML = myReqs
+        .map(req => {
+          const badge = {
+            Pending: 'bg-amber-100 text-amber-800 border-amber-200',
+            Approved: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+            Rejected: 'bg-rose-100 text-rose-800 border-rose-200'
+          }[req.status];
+
+          return `
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-mono font-bold text-slate-500">${escapeHTML(req.id)}</span>
+                <span class="px-2 py-0.5 text-[10px] font-bold rounded-md border ${badge}">${escapeHTML(req.status)}</span>
+              </div>
+              <div class="text-xs font-semibold text-slate-800">
+                ${req.dates.map(formatDisplayDate).join(', ')}
+              </div>
+              ${req.reason ? `<div class="text-[11px] text-slate-500 italic">"${escapeHTML(req.reason)}"</div>` : ''}
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function submitEmployeeLeaveRequest() {
+      const emp = getLoggedInEmployee();
+      if (!emp) return;
+
+      if (selectedDatesForRequest.length === 0) {
+        showToast('Please select at least one free date on the calendar first.', 'error');
+        return;
+      }
+
+      for (const d of selectedDatesForRequest) {
+        const slot = getDateSlotDetails(d);
+        if (slot.isFull) {
+          showToast(`Sorry, ${formatDisplayDate(d)} just reached full capacity (${slot.cap}/${slot.cap}).`, 'error');
+          renderCalendar();
+          return;
+        }
+      }
+
+      const reason = document.getElementById('leave-reason').value.trim();
+      const newReq = {
+        id: 'REQ-' + Math.floor(1000 + Math.random() * 9000),
+        empId: emp.id,
+        dates: [...selectedDatesForRequest],
+        reason,
+        status: 'Pending',
+        createdAt: new Date().toISOString()
+      };
+
+      appState.leaveRequests.push(newReq);
+      selectedDatesForRequest = [];
+      document.getElementById('leave-reason').value = '';
+
+      saveState();
+      updatePendingBadge();
+      renderCalendar();
+      renderEmployeeLeaveSidebar();
+      showToast('Leave request submitted! Highlighted & reserved pending Admin approval.');
+    }
+
+    /*************************************************************************
+     * 6. ADMIN CALENDAR ADVANCE & SEAT OCCUPANCY CONTROL (1, 2, 3... / CAP)
+     *************************************************************************/
+    function renderAdminDateInspector() {
+      const panel = document.getElementById('admin-selected-date-panel');
+      if (!adminFocusedDate) {
+        panel.innerHTML = `<div class="text-xs text-slate-500 italic">Click any date cell on the calendar to manage Seat 1, 2, 3... (Rest or Employee Leave) or lock the date.</div>`;
+        return;
+      }
+
+      const ymd = adminFocusedDate;
+      const slot = getDateSlotDetails(ymd);
+      const remainingSeats = Math.max(0, slot.cap - slot.count);
+
+      // Build visual Seat 1, Seat 2, Seat 3... cards up to dailyLeaveCap
+      let seatsHTML = '';
+      for (let i = 0; i < slot.cap; i++) {
+        const seatNum = i + 1;
+        const occupant = slot.bookings[i];
+        if (occupant) {
+          const isRest = occupant.kind === 'Rest';
+          const badgeCls = isRest
+            ? 'bg-violet-100 text-violet-800 border-violet-300'
+            : occupant.status === 'Approved'
+            ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+            : 'bg-amber-100 text-amber-800 border-amber-300';
+          const badgeText = isRest ? 'REST' : `LEAVE • ${occupant.status.toUpperCase()}`;
+          const subText = isRest
+            ? `${occupant.empId ? `${escapeHTML(occupant.empId)} • Relay ${escapeHTML(occupant.relay)} (${escapeHTML(occupant.dutyInfo)})` : 'Reserved Rest Seat'}${occupant.note ? ` • "${escapeHTML(occupant.note)}"` : ''}`
+            : `${escapeHTML(occupant.empId)} • Relay ${escapeHTML(occupant.relay)} • ${escapeHTML(occupant.dutyInfo)}`;
+
+          const releaseAction = isRest
+            ? `adminReleaseRestSeat('${escapeHTML(occupant.restId)}', '${ymd}')`
+            : `adminRemoveDateFromRequest('${escapeHTML(occupant.reqId)}', '${ymd}')`;
+
+          seatsHTML += `
+            <div class="bg-white p-2.5 rounded-xl border ${isRest ? 'border-violet-200' : 'border-slate-200'} flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-1.5 py-0.5 rounded bg-slate-900 text-white text-[10px] font-bold">Seat ${seatNum}</span>
+                  <span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${badgeCls}">${badgeText}</span>
+                </div>
+                <div class="text-xs font-bold text-slate-900 truncate mt-1">${escapeHTML(occupant.empName)}</div>
+                <div class="text-[10px] text-slate-500 truncate">${subText}</div>
+              </div>
+              <button type="button" onclick="${releaseAction}" class="shrink-0 px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-[11px] font-semibold border border-rose-200 transition-colors">
+                Release
+              </button>
+            </div>
+          `;
+        } else {
+          seatsHTML += `
+            <div class="bg-emerald-50/60 p-2.5 rounded-xl border border-dashed border-emerald-300 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">Seat ${seatNum}</span>
+                <span class="text-xs font-semibold text-emerald-900">Free / Available</span>
+              </div>
+              <span class="text-[10px] text-emerald-700 font-medium">Open</span>
+            </div>
+          `;
+        }
+      }
+
+      // If more bookings exist than current daily cap (in case cap was lowered later)
+      if (slot.bookings.length > slot.cap) {
+        slot.bookings.slice(slot.cap).forEach((extra, idx) => {
+          const isRest = extra.kind === 'Rest';
+          const releaseAction = isRest
+            ? `adminReleaseRestSeat('${escapeHTML(extra.restId)}', '${ymd}')`
+            : `adminRemoveDateFromRequest('${escapeHTML(extra.reqId)}', '${ymd}')`;
+          seatsHTML += `
+            <div class="bg-rose-50 p-2.5 rounded-xl border border-rose-200 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">Overflow #${slot.cap + idx + 1} (${isRest ? 'REST' : 'LEAVE'})</span>
+                <div class="text-xs font-bold text-slate-900 truncate mt-1">${escapeHTML(extra.empName)}</div>
+              </div>
+              <button type="button" onclick="${releaseAction}" class="shrink-0 px-2 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-semibold">Release</button>
+            </div>
+          `;
+        });
+      }
+
+      const empOptions = appState.employees
+        .map(e => `<option value="${escapeHTML(e.id)}">${escapeHTML(e.id)} - ${escapeHTML(e.name)} (Relay ${escapeHTML(e.relay)} • ${e.dutyType === 'Fixed' ? escapeHTML(e.section) : 'Reliever'})</option>`)
+        .join('');
+
+      // Quick Rest Seat Count Buttons (0, 1, 2, 3...)
+      const maxAllowedRest = Math.min(slot.cap, slot.cap - slot.leaveCount);
+      let quickRestBtns = '';
+      for (let rNum = 0; rNum <= slot.cap; rNum++) {
+        const disabled = rNum > maxAllowedRest;
+        const isCurrent = slot.restCount === rNum;
+        quickRestBtns += `
+          <button type="button" ${disabled ? 'disabled' : ''} onclick="adminSetQuickRestCount('${ymd}', ${rNum})"
+            class="px-2.5 py-1 rounded-lg text-xs font-bold border transition-all ${
+              isCurrent
+                ? 'bg-violet-600 text-white border-violet-700 shadow-2xs'
+                : disabled
+                ? 'bg-slate-100 text-slate-300 border-slate-200 cursor-not-allowed'
+                : 'bg-white hover:bg-violet-50 text-slate-700 border-slate-300'
+            }">
+            ${rNum}
+          </button>
+        `;
+      }
+
+      panel.innerHTML = `
+        <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+          <div>
+            <div class="text-sm font-bold text-slate-900">${formatDisplayDate(ymd)}</div>
+            <div class="text-[11px] text-slate-600">
+              Occupied: <strong>${slot.count} / ${slot.cap}</strong>
+              <span class="text-slate-400">(${slot.leaveCount} Leave, ${slot.restCount} Rest)</span>
+            </div>
+          </div>
+          <button type="button" onclick="toggleAdminDateLock('${ymd}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ${
+            slot.isAdminBlocked
+              ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+              : 'bg-slate-800 text-white hover:bg-slate-900'
+          }">
+            ${slot.isAdminBlocked ? 'Unlock Date' : 'Full Lock'}
+          </button>
+        </div>
+
+        <!-- Quick Rest Seat Reservation Bar -->
+        <div class="bg-violet-50/70 border border-violet-200 rounded-xl p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-violet-900">Quick Rest Seats Reserved:</span>
+            <span class="text-[10px] font-semibold text-violet-700">${slot.restCount} of ${slot.cap}</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${quickRestBtns}
+          </div>
+        </div>
+
+        <!-- Seat 1, 2, 3... Visual Slots -->
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-bold uppercase text-slate-500">Daily Seats (1 to ${slot.cap})</div>
+          ${seatsHTML}
+        </div>
+
+        <!-- Occupy Next Available Seat Form -->
+        ${
+          remainingSeats > 0 && !slot.isAdminBlocked
+            ? `
+          <div class="pt-2.5 border-t border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase text-slate-700">Occupy Seat #${slot.count + 1}</span>
+              <span class="text-[10px] font-semibold text-emerald-700">${remainingSeats} seat(s) free</span>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Occupy Reason / Type</label>
+              <select id="admin-seat-occupy-type" onchange="toggleAdminSeatOccupyFields()" class="w-full px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg">
+                <option value="Rest">Weekly Rest / Roster Rest</option>
+                <option value="Leave">Employee Leave (Direct Approved)</option>
+              </select>
+            </div>
+
+            <div>
+              <label id="admin-seat-emp-label" class="block text-[11px] font-semibold text-slate-600 mb-1">Employee (Optional for Rest)</label>
+              <select id="admin-assign-emp-select" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg">
+                <option value="">-- General / Unassigned Rest Seat --</option>
+                ${empOptions}
+              </select>
+            </div>
+
+            <div id="admin-seat-note-wrapper">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Rest Remark / Shift Note (Optional)</label>
+              <input type="text" id="admin-seat-note" placeholder="e.g. Relay A Weekly Rest, Maintenance..." class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg" />
+            </div>
+
+            <button type="button" onclick="adminOccupyNextSeat('${ymd}')" class="w-full py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs rounded-lg shadow-2xs transition-colors">
+              + Occupy Seat #${slot.count + 1}
+            </button>
+          </div>`
+            : `<div class="text-[11px] text-rose-600 font-semibold pt-1">All ${slot.cap} seats are occupied or date is locked. Release a seat above to free space.</div>`
+        }
+      `;
+    }
+
+    function toggleAdminSeatOccupyFields() {
+      const typeEl = document.getElementById('admin-seat-occupy-type');
+      const empSelect = document.getElementById('admin-assign-emp-select');
+      const empLabel = document.getElementById('admin-seat-emp-label');
+      const noteWrap = document.getElementById('admin-seat-note-wrapper');
+      if (!typeEl || !empSelect) return;
+
+      const isLeave = typeEl.value === 'Leave';
+      const firstOpt = empSelect.options[0];
+      if (isLeave) {
+        empLabel.textContent = 'Select Employee (Required for Leave) *';
+        if (firstOpt && firstOpt.value === '') {
+          firstOpt.textContent = '-- Select Employee --';
+        }
+        if (noteWrap) noteWrap.classList.add('hidden');
+      } else {
+        empLabel.textContent = 'Employee (Optional for Rest)';
+        if (firstOpt && firstOpt.value === '') {
+          firstOpt.textContent = '-- General / Unassigned Rest Seat --';
+        }
+        if (noteWrap) noteWrap.classList.remove('hidden');
+      }
+    }
+
+    function adminOccupyNextSeat(ymd) {
+      const type = document.getElementById('admin-seat-occupy-type')?.value || 'Rest';
+      const empId = document.getElementById('admin-assign-emp-select')?.value || '';
+      const note = (document.getElementById('admin-seat-note')?.value || '').trim();
+      const slot = getDateSlotDetails(ymd);
+
+      if (slot.isAdminBlocked || slot.count >= slot.cap) {
+        showToast(`All ${slot.cap} seats are already occupied or date is locked.`, 'error');
+        return;
+      }
+
+      if (type === 'Leave') {
+        if (!empId) {
+          showToast('Please select an employee to assign leave.', 'error');
+          return;
+        }
+        if (slot.bookings.some(b => b.empId && b.empId === empId)) {
+          showToast('This employee already occupies a seat (Leave/Rest) on this date.', 'info');
+          return;
+        }
+        appState.leaveRequests.push({
+          id: 'ADM-' + Math.floor(1000 + Math.random() * 9000),
+          empId,
+          dates: [ymd],
+          reason: 'Assigned directly by Admin',
+          status: 'Approved',
+          createdAt: new Date().toISOString()
+        });
+        saveState();
+        renderCalendar();
+        renderAdminDateInspector();
+        showToast(`Seat #${slot.count + 1} occupied with Employee Leave.`);
+      } else {
+        if (empId && slot.bookings.some(b => b.empId && b.empId === empId)) {
+          showToast('This employee already occupies a seat on this date.', 'info');
+          return;
+        }
+        if (!Array.isArray(appState.restAllocations)) appState.restAllocations = [];
+        const emp = empId ? appState.employees.find(e => e.id === empId) : null;
+        appState.restAllocations.push({
+          id: 'RST-' + Math.floor(1000 + Math.random() * 9000),
+          date: ymd,
+          empId: empId || '',
+          label: emp ? `${emp.name} (Rest)` : `Weekly Rest #${slot.restCount + 1}`,
+          note,
+          createdAt: new Date().toISOString()
+        });
+        saveState();
+        renderCalendar();
+        renderAdminDateInspector();
+        showToast(`Seat #${slot.count + 1} occupied due to Rest.`);
+      }
+    }
+
+    function adminSetQuickRestCount(ymd, targetRestCount) {
+      if (!Array.isArray(appState.restAllocations)) appState.restAllocations = [];
+      const slot = getDateSlotDetails(ymd);
+      const maxAllowed = Math.max(0, slot.cap - slot.leaveCount);
+      const desired = Math.min(Math.max(0, targetRestCount), maxAllowed);
+
+      if (desired === slot.restCount) return;
+
+      if (desired > slot.restCount) {
+        const toAdd = desired - slot.restCount;
+        for (let i = 0; i < toAdd; i++) {
+          appState.restAllocations.push({
+            id: 'RST-' + Math.floor(1000 + Math.random() * 9000) + i,
+            date: ymd,
+            empId: '',
+            label: `Weekly Rest #${slot.restCount + i + 1}`,
+            note: 'Reserved Rest Seat',
+            createdAt: new Date().toISOString()
+          });
+        }
+      } else {
+        let toRemove = slot.restCount - desired;
+        for (let i = appState.restAllocations.length - 1; i >= 0 && toRemove > 0; i--) {
+          if (appState.restAllocations[i].date === ymd) {
+            appState.restAllocations.splice(i, 1);
+            toRemove--;
+          }
+        }
+      }
+
+      saveState();
+      renderCalendar();
+      renderAdminDateInspector();
+      showToast(`Reserved ${desired} Rest seat(s) on ${formatDisplayDate(ymd)}.`);
+    }
+
+    function adminReleaseRestSeat(restId, ymd) {
+      if (!Array.isArray(appState.restAllocations)) return;
+      appState.restAllocations = appState.restAllocations.filter(r => r.id !== restId);
+      saveState();
+      renderCalendar();
+      renderAdminDateInspector();
+      showToast(`Released Rest seat on ${formatDisplayDate(ymd)}.`);
+    }
+
+    function toggleAdminDateLock(ymd) {
+      if (appState.adminBlockedDates.includes(ymd)) {
+        appState.adminBlockedDates = appState.adminBlockedDates.filter(d => d !== ymd);
+        showToast(`Unlocked ${formatDisplayDate(ymd)}.`);
+      } else {
+        appState.adminBlockedDates.push(ymd);
+        showToast(`Locked ${formatDisplayDate(ymd)} from new leave bookings.`);
+      }
+      saveState();
+      renderCalendar();
+      renderAdminDateInspector();
+    }
+
+    function adminDirectAssignLeave(ymd) {
+      adminOccupyNextSeat(ymd);
+    }
+
+    function adminRemoveDateFromRequest(reqId, ymd) {
+      const req = appState.leaveRequests.find(r => r.id === reqId);
+      if (!req) return;
+
+      req.dates = req.dates.filter(d => d !== ymd);
+      if (req.dates.length === 0) {
+        appState.leaveRequests = appState.leaveRequests.filter(r => r.id !== reqId);
+      }
+
+      saveState();
+      updatePendingBadge();
+      renderCalendar();
+      renderAdminDateInspector();
+      showToast('Removed employee leave from date.');
+    }
+
+    /*************************************************************************
+     * 7. ADMIN APPROVAL PANEL
+     *************************************************************************/
+    function updatePendingBadge() {
+      const pendingCount = appState.leaveRequests.filter(r => r.status === 'Pending').length;
+      const badge = document.getElementById('pending-badge');
+      if (pendingCount > 0) {
+        badge.textContent = pendingCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function renderApprovalPanel() {
+      const filter = document.getElementById('approval-filter').value;
+      const container = document.getElementById('approval-list-container');
+
+      const items = appState.leaveRequests
+        .filter(r => filter === 'ALL' || r.status === filter)
+        .slice()
+        .reverse();
+
+      if (items.length === 0) {
+        container.innerHTML = `<div class="py-10 text-center text-sm text-slate-400">No ${filter === 'ALL' ? '' : filter.toLowerCase()} leave requests found.</div>`;
+        return;
+      }
+
+      container.innerHTML = items
+        .map(req => {
+          const emp = appState.employees.find(e => e.id === req.empId);
+          const empName = emp ? emp.name : req.empId;
+          const empMeta = emp
+            ? `${emp.designation} • Relay ${emp.relay} • ${emp.dutyType === 'Fixed' ? emp.section : 'Reliever'}`
+            : 'Unknown Employee';
+          const stats = emp ? getEmployeeLeaveStats(emp.id) : { remaining: 0, limit: 0 };
+
+          const statusBadge = {
+            Pending: 'bg-amber-100 text-amber-800 border-amber-300',
+            Approved: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+            Rejected: 'bg-rose-100 text-rose-800 border-rose-300'
+          }[req.status];
+
+          return `
+            <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-slate-900 text-sm sm:text-base">${escapeHTML(empName)}</span>
+                  <span class="text-xs font-mono text-slate-500">(${escapeHTML(req.empId)})</span>
+                  <span class="px-2 py-0.5 text-[11px] font-bold rounded-md border ${statusBadge}">${escapeHTML(req.status)}</span>
+                </div>
+                <div class="text-xs text-slate-500">${escapeHTML(empMeta)} • Remaining Quota: <strong>${stats.remaining}/${stats.limit}</strong></div>
+                <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                  <span class="text-xs font-semibold text-slate-700">Dates (${req.dates.length}d):</span>
+                  ${req.dates
+                    .map(d => `<span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-xs font-medium text-slate-800">${formatDisplayDate(d)}</span>`)
+                    .join('')}
+                </div>
+                ${req.reason ? `<div class="text-xs text-slate-600 italic pt-0.5">Reason: "${escapeHTML(req.reason)}"</div>` : ''}
+              </div>
+
+              <div class="flex items-center gap-2 self-end sm:self-center">
+                ${
+                  req.status === 'Pending'
+                    ? `
+                  <button onclick="updateRequestStatus('${req.id}', 'Approved')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-2xs transition-colors">Approve</button>
+                  <button onclick="updateRequestStatus('${req.id}', 'Rejected')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-2xs transition-colors">Reject</button>
+                `
+                    : `
+                  <button onclick="updateRequestStatus('${req.id}', 'Pending')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Reset to Pending</button>
+                `
+                }
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function updateRequestStatus(reqId, newStatus) {
+      const req = appState.leaveRequests.find(r => r.id === reqId);
+      if (!req) return;
+
+      req.status = newStatus;
+      saveState();
+      updatePendingBadge();
+      renderApprovalPanel();
+      showToast(`Request ${req.id} marked as ${newStatus}.`);
+    }
+
+    /*************************************************************************
+     * 8. PAGE 5: OLD REPORTS & LEAVE ARCHIVE
+     *************************************************************************/
+    function populateReportFilters() {
+      const monthSelect = document.getElementById('rep-filter-month');
+      const currentVal = monthSelect.value;
+      const monthSet = new Set();
+
+      appState.leaveRequests.forEach(req => {
+        req.dates.forEach(d => {
+          if (d && d.length >= 7) monthSet.add(d.slice(0, 7));
+        });
+      });
+
+      (appState.restAllocations || []).forEach(r => {
+        if (r.date && r.date.length >= 7) monthSet.add(r.date.slice(0, 7));
+      });
+
+      const sortedMonths = Array.from(monthSet).sort().reverse();
+      monthSelect.innerHTML = '<option value="ALL">All Months (Complete Archive)</option>';
+      sortedMonths.forEach(ym => {
+        const [y, m] = ym.split('-').map(Number);
+        const label = new Date(y, m - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        const opt = document.createElement('option');
+        opt.value = ym;
+        opt.textContent = label;
+        monthSelect.appendChild(opt);
+      });
+      if (sortedMonths.includes(currentVal)) monthSelect.value = currentVal;
+
+      const empSelect = document.getElementById('rep-filter-emp');
+      const curEmp = empSelect.value;
+      empSelect.innerHTML = '<option value="ALL">All Employees</option>';
+      appState.employees.forEach(emp => {
+        const opt = document.createElement('option');
+        opt.value = emp.id;
+        opt.textContent = `${emp.id} - ${emp.name}`;
+        empSelect.appendChild(opt);
+      });
+      if (appState.employees.some(e => e.id === curEmp)) empSelect.value = curEmp;
+    }
+
+    function getUnifiedArchiveRecords() {
+      const leaveEntries = appState.leaveRequests.map(req => ({
+        entryType: 'Leave',
+        id: req.id,
+        empId: req.empId,
+        label: '',
+        dates: req.dates,
+        reason: req.reason || '',
+        status: req.status
+      }));
+
+      const restEntries = (appState.restAllocations || []).map(r => ({
+        entryType: 'Rest',
+        id: r.id,
+        empId: r.empId || '',
+        label: r.label || 'Weekly Rest',
+        dates: [r.date],
+        reason: r.note || 'Rest Seat Allocation',
+        status: 'Approved'
+      }));
+
+      return [...leaveEntries, ...restEntries];
+    }
+
+    function getFilteredReportRequests() {
+      const monthVal = document.getElementById('rep-filter-month').value;
+      const typeVal = document.getElementById('rep-filter-type')?.value || 'ALL';
+      const empVal = document.getElementById('rep-filter-emp').value;
+      const secVal = document.getElementById('rep-filter-section').value;
+      const relayVal = document.getElementById('rep-filter-relay').value;
+      const statusVal = document.getElementById('rep-filter-status').value;
+
+      return getUnifiedArchiveRecords()
+        .filter(req => {
+          const emp = req.empId ? appState.employees.find(e => e.id === req.empId) : null;
+          if (typeVal !== 'ALL' && req.entryType !== typeVal) return false;
+          if (empVal !== 'ALL' && req.empId !== empVal) return false;
+          if (statusVal !== 'ALL' && req.status !== statusVal) return false;
+          if (relayVal !== 'ALL' && (!emp || emp.relay !== relayVal)) return false;
+          if (secVal !== 'ALL') {
+            if (!emp) return false;
+            if (secVal === 'Reliever' && emp.dutyType !== 'Reliever') return false;
+            if (secVal !== 'Reliever' && (emp.dutyType !== 'Fixed' || emp.section !== secVal)) return false;
+          }
+          if (monthVal !== 'ALL') {
+            if (!req.dates.some(d => d.startsWith(monthVal))) return false;
+          }
+          return true;
+        })
+        .slice()
+        .sort((a, b) => (b.dates[0] || '').localeCompare(a.dates[0] || ''));
+    }
+
+    function renderReportsPage() {
+      const monthVal = document.getElementById('rep-filter-month').value;
+      const filtered = getFilteredReportRequests();
+
+      let approvedDays = 0;
+      let pendingDays = 0;
+      let rejectedCount = 0;
+
+      filtered.forEach(req => {
+        const matchingDates = monthVal === 'ALL'
+          ? req.dates
+          : req.dates.filter(d => d.startsWith(monthVal));
+        if (req.status === 'Approved') approvedDays += matchingDates.length;
+        else if (req.status === 'Pending') pendingDays += matchingDates.length;
+        else if (req.status === 'Rejected') rejectedCount += 1;
+      });
+
+      document.getElementById('rep-stat-requests').textContent = filtered.length;
+      document.getElementById('rep-stat-approved-days').textContent = approvedDays;
+      document.getElementById('rep-stat-pending-days').textContent = pendingDays;
+      document.getElementById('rep-stat-rejected').textContent = rejectedCount;
+
+      const tbody = document.getElementById('reports-table-body');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-slate-400">No leave or rest records match the selected filters.</td></tr>';
+      } else {
+        tbody.innerHTML = filtered.map(req => {
+          const emp = req.empId ? appState.employees.find(e => e.id === req.empId) : null;
+          const displayName = emp
+            ? `${escapeHTML(emp.name)} <span class="text-xs font-normal text-slate-500">(${escapeHTML(req.empId)})</span>`
+            : `<span class="text-violet-900">${escapeHTML(req.label || 'Weekly Rest Seat')}</span>`;
+          const meta = emp
+            ? `Relay ${emp.relay} • ${emp.dutyType === 'Fixed' ? emp.section : 'Reliever'}`
+            : 'Rest Allocation';
+          const typeBadge = req.entryType === 'Rest'
+            ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-violet-100 text-violet-800 border border-violet-200">Rest</span>'
+            : '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-100 text-sky-800 border border-sky-200">Leave</span>';
+          const statusBadge = req.entryType === 'Rest'
+            ? 'bg-violet-100 text-violet-800 border-violet-200'
+            : {
+                Approved: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                Pending: 'bg-amber-100 text-amber-800 border-amber-200',
+                Rejected: 'bg-rose-100 text-rose-800 border-rose-200'
+              }[req.status] || 'bg-slate-100 text-slate-700';
+
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-3 px-4 font-mono text-xs text-slate-500">${escapeHTML(req.id)}</td>
+              <td class="py-3 px-4">${typeBadge}</td>
+              <td class="py-3 px-4 font-semibold text-slate-900">${displayName}</td>
+              <td class="py-3 px-4 text-xs text-slate-600">${escapeHTML(meta)}</td>
+              <td class="py-3 px-4 text-xs font-medium text-slate-800">${req.dates.map(formatDisplayDate).join(', ')}</td>
+              <td class="py-3 px-4 font-bold text-slate-800">${req.dates.length}</td>
+              <td class="py-3 px-4 text-xs text-slate-500">${escapeHTML(req.reason || '—')}</td>
+              <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${statusBadge}">${req.entryType === 'Rest' ? 'Occupied (Rest)' : escapeHTML(req.status)}</span></td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const sumBody = document.getElementById('reports-summary-body');
+      sumBody.innerHTML = appState.employees.map(emp => {
+        let appCount = 0;
+        let penCount = 0;
+        appState.leaveRequests.forEach(r => {
+          if (r.empId === emp.id) {
+            if (r.status === 'Approved') appCount += r.dates.length;
+            if (r.status === 'Pending') penCount += r.dates.length;
+          }
+        });
+        const rem = Math.max(0, emp.leaveLimit - (appCount + penCount));
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-4 font-mono text-xs font-bold text-slate-700">${escapeHTML(emp.id)}</td>
+            <td class="py-2.5 px-4 font-semibold text-slate-900">${escapeHTML(emp.name)}</td>
+            <td class="py-2.5 px-4 text-xs">Relay ${escapeHTML(emp.relay)}</td>
+            <td class="py-2.5 px-4 text-xs">${emp.dutyType === 'Fixed' ? 'Fixed - ' + escapeHTML(emp.section) : 'Reliever'}</td>
+            <td class="py-2.5 px-4 font-semibold">${emp.leaveLimit}</td>
+            <td class="py-2.5 px-4 text-emerald-700 font-bold">${appCount}</td>
+            <td class="py-2.5 px-4 text-amber-700 font-semibold">${penCount}</td>
+            <td class="py-2.5 px-4 font-bold text-slate-900">${rem} Days</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportReportsCSV() {
+      const filtered = getFilteredReportRequests();
+      if (filtered.length === 0) {
+        showToast('No records to export for current filter.', 'info');
+        return;
+      }
+
+      const headers = ['Ref ID', 'Entry Type', 'Employee ID', 'Employee / Slot Name', 'Designation', 'Relay', 'Duty/Section', 'Dates', 'Total Days', 'Status', 'Reason / Note'];
+      const rows = filtered.map(req => {
+        const emp = req.empId ? appState.employees.find(e => e.id === req.empId) : null;
+        return [
+          req.id,
+          req.entryType,
+          req.empId || 'N/A',
+          emp ? emp.name : (req.label || 'Weekly Rest Seat'),
+          emp ? emp.designation : 'Rest Allocation',
+          emp ? emp.relay : '',
+          emp ? (emp.dutyType === 'Fixed' ? emp.section : 'Reliever') : 'Rest',
+          req.dates.join(' | '),
+          req.dates.length,
+          req.entryType === 'Rest' ? 'Occupied (Rest)' : req.status,
+          (req.reason || '').replace(/"/g, '""')
+        ].map(v => `"${v}"`).join(',');
+      });
+
+      const csvContent = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mineops_leave_rest_report_${formatDateYMD(new Date())}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV Leave & Rest Report downloaded!');
+    }
+
+    /*************************************************************************
+     * 9. PAGE 6: ADMIN SETTINGS & JSON BACKUP
+     *************************************************************************/
+    function applyPortalBranding() {
+      const title = appState.settings.portalTitle || 'MineOps Workforce Portal';
+      document.title = title;
+      const loginHeading = document.querySelector('#login-view header h1');
+      if (loginHeading) loginHeading.textContent = title;
+      const appHeading = document.querySelector('#app-view header span.font-bold');
+      if (appHeading) appHeading.textContent = title;
+    }
+
+    function loadSettingsForm() {
+      document.getElementById('set-daily-limit').value = appState.settings.dailyLeaveCap ?? 3;
+      document.getElementById('set-default-quota').value = appState.settings.defaultLeaveQuota ?? 15;
+      document.getElementById('set-count-pending-cap').checked = appState.settings.countPendingInCap !== false;
+      document.getElementById('set-emp-next-month').checked = !!appState.settings.allowEmpNextMonth;
+      document.getElementById('set-portal-title').value = appState.settings.portalTitle || 'MineOps Workforce Portal';
+      document.getElementById('set-admin-user').value = appState.settings.adminUser || 'admin';
+      document.getElementById('set-admin-pass').value = appState.settings.adminPass || '1234';
+
+      const urlInput = document.getElementById('set-gsheet-url');
+      const enabledCheckbox = document.getElementById('set-gsheet-enabled');
+      if (urlInput) urlInput.value = gsheetConfig.url || DEFAULT_APPS_SCRIPT_URL || '';
+      if (enabledCheckbox) enabledCheckbox.checked = !!gsheetConfig.enabled;
+    }
+
+    async function testAndSaveGoogleSheetConfig() {
+      const urlVal = (document.getElementById('set-gsheet-url').value || '').trim();
+      const enabledVal = document.getElementById('set-gsheet-enabled').checked;
+
+      if (enabledVal && !urlVal) {
+        showToast('Please paste your Google Apps Script Web App URL first.', 'error');
+        return;
+      }
+
+      gsheetConfig = { url: urlVal, enabled: enabledVal };
+      localStorage.setItem(GSHEET_CFG_KEY, JSON.stringify(gsheetConfig));
+      updateStorageBadge();
+
+      if (!enabledVal || !urlVal) {
+        showToast('Google Sheet Sync disabled. Running in Local Mode.', 'info');
+        return;
+      }
+
+      showToast('Testing connection to Google Apps Script...', 'info');
+      await pullFromGoogleSheet(true);
+    }
+
+    function openAppsScriptCodeModal() {
+      const scriptCode = `function doGet(e) {
+  var sheet = getOrCreateSheet_();
+  var raw = sheet.getRange('A2').getValue();
+  var parsed = null;
+  if (raw) {
+    try { parsed = JSON.parse(raw); } catch (err) { parsed = null; }
+  }
+  return ContentService
+    .createTextOutput(JSON.stringify({ ok: true, data: parsed }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    var body = JSON.parse(e.postData.contents);
+    if (!body || !body.data) {
+      return ContentService
+        .createTextOutput(JSON.stringify({ ok: false, error: 'Missing data payload' }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    var sheet = getOrCreateSheet_();
+    sheet.getRange('A1:B1').setValues([['PORTAL_JSON_STATE', 'LAST_UPDATED']]);
+    sheet.getRange('A2:B2').setValues([[JSON.stringify(body.data), new Date().toISOString()]]);
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function getOrCreateSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('PortalDB');
+  if (!sheet) {
+    sheet = ss.insertSheet('PortalDB');
+  }
+  return sheet;
+}`;
+
+      openModal(
+        'Google Apps Script Backend Code',
+        `<div class="space-y-3">
+          <p class="text-xs text-slate-600">Open your Google Sheet → <strong>Extensions → Apps Script</strong>, replace everything with the code below, and click <strong>Deploy → New deployment → Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>).</p>
+          <textarea id="apps-script-snippet-box" readonly rows="12" class="w-full p-3 text-[11px] font-mono bg-slate-900 text-emerald-300 rounded-xl border border-slate-700 focus:outline-none">${escapeHTML(scriptCode)}</textarea>
+        </div>`,
+        [
+          {
+            label: 'Copy Script Code',
+            className: 'px-4 py-2 text-xs font-semibold rounded-xl bg-teal-600 hover:bg-teal-700 text-white',
+            closeOnClick: false,
+            onClick: () => {
+              const ta = document.getElementById('apps-script-snippet-box');
+              ta.select();
+              document.execCommand('copy');
+              showToast('Apps Script code copied to clipboard!');
+            }
+          },
+          { label: 'Close' }
+        ]
+      );
+    }
+
+    function saveSystemSettings(e) {
+      e.preventDefault();
+      appState.settings.dailyLeaveCap = Math.max(1, parseInt(document.getElementById('set-daily-limit').value, 10) || 3);
+      appState.settings.defaultLeaveQuota = Math.max(0, parseInt(document.getElementById('set-default-quota').value, 10) || 15);
+      appState.settings.countPendingInCap = document.getElementById('set-count-pending-cap').checked;
+      appState.settings.allowEmpNextMonth = document.getElementById('set-emp-next-month').checked;
+      appState.settings.portalTitle = document.getElementById('set-portal-title').value.trim() || 'MineOps Workforce Portal';
+      appState.settings.adminUser = document.getElementById('set-admin-user').value.trim() || 'admin';
+      appState.settings.adminPass = document.getElementById('set-admin-pass').value.trim() || '1234';
+
+      saveState();
+      applyPortalBranding();
+      populateQuickEmployeeLogin();
+
+      const pill = document.getElementById('settings-saved-pill');
+      if (pill) {
+        pill.classList.remove('hidden');
+        setTimeout(() => pill.classList.add('hidden'), 3500);
+      }
+      showToast(`Settings saved! Daily leave limit is now ${appState.settings.dailyLeaveCap} per day.`);
+    }
+
+    function applyDefaultQuotaToAllEmployees() {
+      const quota = Math.max(0, parseInt(document.getElementById('set-default-quota').value, 10) || 15);
+      openModal(
+        'Apply Leave Quota to All Employees?',
+        `This will update the annual leave limit of all <strong>${appState.employees.length}</strong> employees to <strong>${quota} days</strong>.`,
+        [
+          { label: 'Cancel' },
+          {
+            label: `Set All to ${quota} Days`,
+            className: 'px-4 py-2 text-xs font-semibold rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950',
+            onClick: () => {
+              appState.settings.defaultLeaveQuota = quota;
+              appState.employees.forEach(emp => (emp.leaveLimit = quota));
+              saveState();
+              showToast(`Updated all ${appState.employees.length} employees to ${quota} leave days.`);
+            }
+          }
+        ]
+      );
+    }
+
+    function exportBackupJSON() {
+      const dataStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mineops_backup_${formatDateYMD(new Date())}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON downloaded.');
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const imported = JSON.parse(evt.target.result);
+          if (!imported.settings || !Array.isArray(imported.employees) || !Array.isArray(imported.leaveRequests)) {
+            throw new Error('Invalid backup structure');
+          }
+          appState = imported;
+          saveState();
+          updatePendingBadge();
+          loadSettingsForm();
+          showToast('Backup restored successfully!');
+        } catch (err) {
+          showToast('Failed to restore: Invalid JSON backup file.', 'error');
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmClearEmployees() {
+      openModal(
+        'Clear All Employees & Leaves?',
+        'This will delete all employee records, leave requests, and rest allocations so you can enter your own team from scratch. Settings will be kept.',
+        [
+          { label: 'Cancel' },
+          {
+            label: 'Clear All Data',
+            className: 'px-4 py-2 text-xs font-semibold rounded-xl bg-rose-600 hover:bg-rose-700 text-white',
+            onClick: () => {
+              appState.employees = [];
+              appState.leaveRequests = [];
+              appState.restAllocations = [];
+              appState.adminBlockedDates = [];
+              saveState();
+              updatePendingBadge();
+              showToast('All employee, leave, and rest records cleared.');
+            }
+          }
+        ]
+      );
+    }
+
+    function confirmResetDemoData() {
+      openModal(
+        'Reset to Factory Demo Data?',
+        'This will restore the 9 sample employees across Relays A, B, C and sample leave entries.',
+        [
+          { label: 'Cancel' },
+          {
+            label: 'Reset Demo Data',
+            className: 'px-4 py-2 text-xs font-semibold rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950',
+            onClick: () => {
+              appState = getDefaultSampleData();
+              saveState();
+              updatePendingBadge();
+              loadSettingsForm();
+              showToast('Demo data restored.');
+            }
+          }
+        ]
+      );
+    }
+
+    /*************************************************************************
+     * 10. INITIALIZE ON LOAD
+     *************************************************************************/
+    window.addEventListener('DOMContentLoaded', () => {
+      applyPortalBranding();
+      populateQuickEmployeeLogin();
+      updateStorageBadge();
+      if (getActiveAppsScriptURL()) {
+        pullFromGoogleSheet(false);
+      }
+      window.addEventListener('online', () => {
+        if (hasPendingSync && getActiveAppsScriptURL()) {
+          pushToGoogleSheet(true);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
